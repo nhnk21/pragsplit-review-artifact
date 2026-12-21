@@ -15,11 +15,11 @@ This expanded artifact accompanies the 23-page anonymous review manuscript (8 ma
 | Results and predictions | [Paper summaries](data/results_summary/), [frozen prediction arrays](data/predictions_replay/) |
 | Additional run records | [Metrics, calibration, and training history](additional-results/README.md) |
 | Claim-to-evidence guide | [Review guide](REVIEW_GUIDE.md) |
-| Verification | [Verification records](verification/) |
+| Verification | [Fresh CPU replay (145/145)](verification/frozen-contrast-replay.json), [verification records](verification/) |
 
 ## Quick CPU reproduction
 
-From the repository root, run the integrity check. Then verify the dataset manifests and replay the frozen contrasts. The reference environment uses Python 3.13, NumPy 2.5.4, SciPy 1.18.1, and scikit-learn 1.9.1. The full replay uses 10,000 resamples.
+From the repository root, run the integrity check. Then verify the dataset manifests and replay the frozen contrasts. The reference environment uses Python 3.13, NumPy 2.5.4, SciPy 1.18.1, and scikit-learn 1.9.1. The full replay uses 10,000 resamples. A fresh local replay with Python 3.14.5 and NumPy 2.4.5 passed 145/145 numerical comparisons, with maximum absolute difference 0.005 percentage points and all headline count assertions passing.
 
 ```bash
 python verify_bundle.py
