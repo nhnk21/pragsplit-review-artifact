@@ -1,0 +1,101 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Lexical gains persist on held-out data}
+\label{sec:res-transfer}
+
+Across four backbones, 14 of 18 lexical PR-AUC comparisons favor \method{} after Holm correction, including all four in-domain and all four CP-Random comparisons (Table~\ref{tab:primary-summary}). On the in-domain test, lexical gains range from 3.18 to 7.98 pp. Evaluative changes on that split are within one point, and none of the 18 held-out evaluative comparisons survives correction. These are encoder-by-split comparisons. The same held-out comments are reused across encoders. Table~\ref{tab:indomain-effects} shows the effect sizes and paired intervals in-domain.
+
+The result is weaker when averaging across all six labels. Two of four CP-Challenge comparisons survive Holm correction, as do one in-domain and one CrossSource comparison. None does on CP-Random. A notable failure is \textsc{ViSoBERT} on the VSMEC-to-ViGo transfer, where dev-Platt positive-class F1 falls by 5.98 pp (Holm-adjusted $p=0.0192$). Tables~\ref{tab:h4-transfer} and \ref{tab:h6-ood} report each backbone and split, and Table~\ref{tab:bootstrap-full} gives paired intervals.
+
+\paragraph{Which labels improve?}
+Both idiom and code-switching improve on all four encoders on the in-domain test. Idiom PR-AUC rises by 2.74--8.64 points. The corresponding code-switching gains range from 1.17 to 7.30 points. The direction is less consistent for evaluative labels. For example, PhoBERT's implicit-sentiment PR-AUC falls from 30.46 to 28.91, while mocking improves from 35.87 to 37.68. These per-label means explain why averaging all six heads can conceal both practical gains and failures. The category-level comparisons in Table~\ref{tab:per-head-pr} are descriptive. The corrected test in Table~\ref{tab:primary-summary} pertains to the two prespecified label groups.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Evaluation split & Comparisons & Lexical PR-AUC & Evaluative PR-AUC & Overall PR-AUC & Mean Brier \\
+\midrule
+In-domain test & 4 & 4 & 0 & 1 & 2 \\
+CrossSource & 6 & 3 & 0 & 1 & 0 \\
+CP-Random & 4 & 4 & 0 & 0 & 2 \\
+CP-Challenge & 4 & 3 & 0 & 2 & 3 \\
+\midrule
+Total & 18 & 14 & 0 & 4 & 7 \\
+\bottomrule
+\end{tabular}
+\caption{Held-out comparisons favoring \method{} over the calibrated flat baseline (B2) at Holm-adjusted $p<0.05$ within the reported families. CrossSource covers two directions on three encoders. See Table~\ref{tab:indomain-effects} for in-domain effect sizes and paired intervals, and Appendices~\ref{app:transfer-detail} and \ref{app:bootstrap} for transfer estimates and intervals.}
+\label{tab:primary-summary}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Encoder & Lexical PR-AUC $\uparrow$ & Evaluative PR-AUC $\uparrow$ & Polarity AURC $\downarrow$ \\
+\midrule
+PhoBERT-base-v2 & $+4.11\ [0.74,\,7.46]^{*}$ & $-0.44\ [-2.52,\,1.94]$ & $-5.06\ [-6.96,\,-3.30]^{*}$ \\
+ViSoBERT & $+5.14\ [1.72,\,8.33]^{*}$ & $+0.70\ [-1.36,\,2.88]$ & $-1.89\ [-2.98,\,-0.90]^{*}$ \\
+mDeBERTa-v3-base & $+7.98\ [3.97,\,12.35]^{*}$ & $-0.42\ [-2.77,\,1.96]$ & $-2.28\ [-3.81,\,-0.72]^{*}$ \\
+XLM-R-large & $+3.18\ [0.09,\,6.08]^{*}$ & $+0.38\ [-1.83,\,2.62]$ & $-0.86\ [-2.12,\,0.38]$ \\
+\bottomrule
+\end{tabular}
+\caption{In-domain test differences (\method{} minus B2, in percentage points) and nominal paired 95\% bootstrap intervals over five matched seeds. $^{*}$ Holm-adjusted $p<0.05$ within the four-encoder metric family. Lower AURC indicates lower risk across confidence-based coverage levels.}
+\label{tab:indomain-effects}
+\end{table*}
+
+\paragraph{Ranking gains and threshold errors.}
+CP-Random tests performance in a sample with few positive examples of some labels. In that setting, all four lexical PR-AUC improvements survive correction, but the changes in false-positive rate are mixed at the frozen thresholds. For example, the rate drops from 8.77\% to 7.97\% for XLM-R-large and rises from 11.85\% to 12.69\% for ViSoBERT. On the enriched CP-Challenge split, the PhoBERT mean PR-AUC increases from 56.50 to 60.34. The two slices therefore support different claims. The lexical ranking improvement is consistent across the sampled CrossPlatform settings, while the costs of operating at a fixed threshold depend on the source and encoder.
+
+\subsection{What the architecture controls explain}
+\label{sec:res-ablation}
+
+The development ladder provides the starting point. B2 has lower lexical PR-AUC than the B1 specialists on the three encoders in that comparison. Adding the pooled rationale objective improves overall PR-AUC by 0.17--0.38 pp. In the rationale audit, 62.9\% of generations begin with literal-reading boilerplate, and mention recall is below 5\% for four labels. Adding the fork to the asymmetric-loss recipe gives larger development gains of 1.74--4.19 pp (Table~\ref{tab:ablation-ladder}).
+
+The post-freeze comparisons qualify the specialist result. When both the loss and pooling recipe are matched, the in-domain lexical advantage over B1 is under 0.6 pp for PhoBERT and mDeBERTa. Across the in-domain and two CrossPlatform splits on those backbones, \method{} has the higher point estimate in all six comparisons. Only PhoBERT on CP-Challenge survives the matched-specialist correction ($+7.55$ pp, 95\% CI $[3.50,11.93]$, adjusted $q=0.0024$).
+
+To test whether added capacity can explain the lexical result, we compare the fork with parallel layers in an unforked model, as well as with serial layers, alternative pooling, and randomized task partitions. In PhoBERT on CP-Challenge, the fork gains 6.66 lexical PR-AUC points over the unforked parallel control (globally adjusted $q=0.015$). The pattern is less uniform on mDeBERTa: the adapter with cue supervision improves lexical PR-AUC over B2 on the in-domain test ($+9.28$ pp, $q=0.012$), and the difference between task grouping and random grouping varies with branch design. Across the exploratory matrix, 10 of 147 lexical contrasts survive the global adjustment, compared with zero for overall PR-AUC, evaluative PR-AUC, or positive-class F1. The controls support a role for branching and task allocation, with the relative contributions of individual design choices still unresolved (Tables~\ref{tab:m1-m2-controls} and \ref{tab:mdeb-controls}).
+
+\paragraph{Polarity reweighting.}
+The frozen model upweights non-negative evaluative examples to address the prevalence of negative labels. The development benefit does not carry over to the held-out slices, which contain 75 such comments in-domain and 23 on CP-Challenge. An exploratory run with uniform weighting retains overall and selective-risk performance (Table~\ref{tab:eval-nonneg-ablation}).
+
+The subgroup also exposes a broader failure of polarity transfer. On CP-Challenge comments with an evaluative label and non-negative intended polarity, mDeBERTa falls from 74.50 to 51.23 macro-F1 and XLM-R-large from 62.48 to 47.79. These are estimates on the same 23 comments and should be read with that denominator. In the three-seed PhoBERT weight control, upweighting moves subgroup macro-F1 from 48.31 to 52.64 on development and from 49.38 to 48.95 on the in-domain test. The full subgroup comparison and the single-factor controls in Appendix~\ref{app:calibration-layout} support different conclusions. The former describes a failure of the frozen model on those cases, while the latter provides little evidence that the weighting choice remedies it.
+
+\subsection{Probability quality and selective polarity}
+\label{sec:selective}
+
+With Platt maps fitted on development data for both models, \method{} lowers mean Brier score in all 14 out-of-domain comparisons. Five of eight CrossPlatform comparisons and zero of six CrossSource comparisons survive Holm correction. In-domain, two of four survive. On CP-Challenge, unsupervised EM adjustment gives Brier scores of 0.4569--0.5252 across the four five-seed encoders (Table~\ref{tab:em-calibration}). Its behavior varies across shifts, including a gain in the Reddit-to-Google direction on \textsc{BESSTIE}.
+
+On the in-domain test, \method{} reduces polarity AURC by 6.1--28.5\% relative to temperature-scaled B2. PhoBERT improves from 17.74 to 12.68, and three of four backbones survive Holm correction. The reduction also survives for PhoBERT on CP-Challenge. At fixed 80\% coverage on CP-Random, mDeBERTa error increases from 22.67\% to 23.88\% (Table~\ref{tab:fixed-coverage}).
+
+\paragraph{Coverage at a fixed operating point.}
+Ranking test examples by confidence gives a risk--coverage curve, but a deployed decision threshold sets coverage indirectly. We therefore also transport thresholds selected to retain 70\%, 80\%, or 90\% of development examples to each test split. Across the transported settings, realized coverage spans 61--88\% on CP-Challenge and 60--80\% on CP-Random. At the threshold for 70\% development coverage, PhoBERT's CP-Challenge error is 16.80\% for \method{} and 22.00\% for B2. Those operating-point comparisons complement the AURC evidence and show why a coverage target estimated in-domain needs to be checked after the domain changes. Appendix~\ref{app:calibration-layout} reports both evaluation protocols.
+
+In a five-seed mDeBERTa follow-up, \method{} lowers AURC from 18.08 with flat intermediate-state pooling to 14.89 (paired 95\% CI for the difference $[-4.50,-1.95]$). The reduction also appears without gradient scaling in the three-seed control. Across ten matched seeds, the adapter has higher AURC variability (Table~\ref{tab:seed-stability}). The paired 95\% CI for the mean difference (fork minus adapter) is $[-2.16,0.78]$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Architecture with cue supervision & Mean & SD \\
+\midrule
+\method{} (fork) & 15.28 & 0.64 \\
+Branch adapter & 15.87 & 2.20 \\
+\bottomrule
+\end{tabular}
+\caption{In-domain polarity AURC for ten matched mDeBERTa seeds. The adapter-to-fork SD ratio is 3.42 (95\% CI $[1.87,8.35]$).}
+\label{tab:seed-stability}
+\end{table}
+
+\paragraph{Capacity and inference cost.}
+On PhoBERT, the adapter with cues adds about 2.7M parameters to the baseline and the fork adds about 23M. The adapter runs the top shared layers on both paths. On the same host, median single-request latency is 10.55 vs.\ 10.89 ms for the adapter and fork, respectively. At batch size 64 their throughput is 1,966 vs.\ 1,584 comments per second.
+
+\subsection{Secondary model and benchmark comparisons}
+\label{sec:res-open}
+
+On CP-Challenge, PhoBERT \method{} scores 88.4 lexical PR-AUC versus 76.7 for supervised Qwen2.5-7B LoRA. For evaluative PR-AUC the scores are 46.3 and 49.4, respectively. This trade-off holds across all 12 encoder-by-split comparisons. Qwen also has higher polarity macro-F1 on the three splits and lower in-domain polarity AURC. This comparison uses five-seed encoder means and a single Qwen run. The strongest prompted Qwen and Vistral variants on CP-Challenge trade lower pragmatic positive-class F1 for higher polarity macro-F1 (Tables~\ref{tab:h6-ood} and \ref{tab:efficiency}).
+
+On English \textsc{BESSTIE}, the adapted fork improves Google-to-Reddit sarcasm PR-AUC by 5.29 pp and positive-class F1 by 18.11 pp (Holm-adjusted $p=0.0198$ and $0.0072$). The in-mixture and reverse-transfer PR-AUC differences are inconclusive. None of the eight zero-shot Vietnamese polarity comparisons on \textsc{ViISA} and \textsc{UIT-VSFC} survives Holm correction (Table~\ref{tab:tier3-full}).

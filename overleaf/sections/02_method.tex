@@ -1,0 +1,78 @@
+\section{Task and Data}
+\label{sec:setup-failure}
+
+Given a Vietnamese comment, we predict six non-mutually-exclusive binary labels and one intended polarity (negative, neutral, or positive). The four \emph{evaluative} labels mark implicit sentiment, sarcasm, irony, and mocking. Implicit sentiment lacks an explicit sentiment word, sarcasm reverses the surface evaluation, irony expresses an expectation--reality incongruity, and mocking ridicules a target. The two \emph{lexical} labels mark nonliteral multiword idioms and content-bearing English insertions. Routine borrowings such as “OK” and “WiFi” are excluded from code-switching. A comment may have several labels or none. The distinction between wording and inferred stance follows work on implicature and irony \citep{grice-1975-logic,wilson-sperber-2012-irony}.
+
+\paragraph{In-domain corpus.}
+\dataset{} reannotates 8,849 comments from \textsc{ViGoEmotions} \citep{hung-etal-2026-vigoemotions} and 3,773 from \textsc{UIT-VSMEC} \citep{ho2020emotion}. Two independent passes and adjudication produce 8,412 training, 2,104 development, and 2,106 test comments. Agreement before adjudication ranges from $\kappa{=}0.649$ to $0.940$ across the six pragmatic labels and is $0.899$ for polarity. In the full corpus, 71.2\% of comments have no pragmatic label, and 10.2\% have two or more.
+
+Annotators could mark tokens supporting the evaluation or sentiment even in a comment with no pragmatic label. After deduplication, 2,190 of 8,352 training comments have a cue span from at least one annotator. The supervision therefore includes ordinary sentiment cues as well as cues in evaluative or lexical cases. Appendix~\ref{app:external} documents annotation coverage, context screening, and agreement.
+
+\paragraph{Annotation decisions.}
+The rubric distinguishes a label from the evidence that supports it. An idiom can support the lexical label directly and can also contribute to a mocking or sarcastic reading. Conversely, an ordinary sentiment expression can receive a cue annotation in a comment with none of the six pragmatic labels. For intended polarity, annotators judge the speaker's evaluation after interpreting the utterance. This distinction matters for positive wording used to express a negative stance. Agreement varies across the resulting decisions. In particular, the lower agreement for implicit sentiment ($\kappa=0.649$) is consistent with the difficulty of recovering a stance from standalone comments. The annotation rubric and Appendix~\ref{app:external} give decision boundaries, category-level agreement, and the context-screening procedure.
+
+\paragraph{Platform transfer.}
+The 1,000-comment CrossPlatform evaluation combines news comments from \textsc{ViCTSD} \citep{nguyen-etal-2021-victsd} with forum comments from \textsc{VOZ-HSD} \citep{nguyen-etal-2024-vihatet5}. CP-Random samples 300 eligible comments from each source. CP-Challenge enriches for lexical patterns to obtain more positive examples. Sarcasm accounts for 5 of 600 CP-Random comments, compared with 522 of 8,412 in the original training split (Table~\ref{tab:corpus-rates}). These are observed counts in the study samples. In a separate 50-comment check, annotators judged 84\% clear as standalone text, with lower clarity for short comments (Table~\ref{tab:iaa-cue}).
+
+The two platform sources differ even within CP-Random. At the observed sample rates, 24.3\% of the news comments carry a pragmatic label, compared with 52.7\% of forum comments. English insertions account for 17 news examples and 92 forum examples. This source difference matters for interpreting pooled transfer scores. A model can do well on the label mix of the forum sample while missing a distinct set of cases in news. We report separate source results in Appendix~\ref{app:calibration-layout}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Label & Train & CP-Random & CP-Challenge \\
+\midrule
+Implicit sentiment & 663 & 78 & 115 \\
+Sarcasm & 522 & 5 & 56 \\
+Irony & 439 & 34 & 92 \\
+Mocking & 808 & 71 & 197 \\
+Idiom & 646 & 16 & 130 \\
+Code-switching & 687 & 109 & 128 \\
+\midrule
+Comments & 8,412 & 600 & 400 \\
+\bottomrule
+\end{tabular}
+\caption{Positive counts in the original training split and the two CrossPlatform slices. Each column can count a comment under multiple labels.}
+\label{tab:corpus-rates}
+\end{table}
+
+\section{Model}
+\label{sec:method}
+\label{sec:pragsplit}
+
+\paragraph{Task-specific upper layers.}
+For an encoder of $L$ layers, the bottom $L-3$ layers produce shared token states $H_{\text{shared}}$. The top three layers are cloned into a lexical branch and an evaluative branch. On the evaluative path, the gradient into the shared layers is multiplied by $\eta=0.5$ during backpropagation. The forward states are unchanged by this scaling.
+
+Each lexical head mixes the penultimate shared states $H_{\text{mid}}$ and the lexical output $H_{\text{lex}}$ with a learned scalar:
+$H^{(j)}=\omega_j H_{\text{mid}}+(1-\omega_j)H_{\text{lex}}$,
+where $\omega_j=\sigma(g_j)$ and $g_j$ is initialized to $-1.5$. A head-specific attention pooler excludes padding before producing a vector for each binary predictor. On the evaluative path, we apply layer normalization to the sum of the first-token state and an attention-pooled vector, which gives $h_{\text{cls}}$.
+
+\paragraph{Cue pooling and supervision.}
+A token scorer with a hidden layer of width $D/2$ assigns a score to each evaluative state $H_{\text{eval},t}$. After masking padding, the scores define a pooled cue vector:
+\begin{align}
+s_t &= v^\top\tanh\!\left(W\,\mathrm{Drop}_{0.2}
+       (H_{\text{eval},t})+b\right), \nonumber\\
+\alpha_t &= \mathrm{softmax}(\tilde{s})_t,\qquad
+c_{\text{eval}} = \sum_t \alpha_t H_{\text{eval},t}.
+\label{eq:cue}
+\end{align}
+Four evaluative heads and the polarity head receive $[h_{\text{cls}};c_{\text{eval}}]$. At training time the same evaluative layers and scorer also run on $\operatorname{sg}(H_{\text{shared}})$, where $\operatorname{sg}$ stops the gradient. The cue loss is binary cross-entropy against the human spans, with positive weight $2.0$, on eligible interior tokens of comments with an annotated cue. It updates the evaluator and scorer without updating the shared encoder or lexical branch. At inference, the model scores cues directly from the input text.
+
+\paragraph{Objectives and calibration.}
+All six pragmatic heads use asymmetric loss \citep{ridnik-etal-2021-asl}, with positive exponent $0$, negative exponent $3$, margin $0.05$, and detached focal weights. For head $j$, let $p_j$ be the sigmoid score and $q_j=\max(p_j-0.05,0)$. Then
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\mathrm{ASL}}
+=-\sum_{j=1}^{6}\big[&y_j\log p_j\\
+ &+(1-y_j)q_j^3\log(1-q_j)\big].
+\end{split}
+\label{eq:asl}
+\end{equation}
+The model minimizes $\mathcal{L}_{\mathrm{ASL}}+\mathcal{L}_{\mathrm{pol}}+0.5\mathcal{L}_{\mathrm{cue}}$. The frozen polarity cross-entropy doubles the weight of non-negative comments with an evaluative label. We examine that choice separately in Section~\ref{sec:res-ablation}.
+
+Development comparisons use five-fold out-of-fold calibration. For held-out evaluation, we refit each positive-slope Platt map and the polarity temperature on the full development set \citep{platt-1999-probabilistic,guo2017calibration}. We select pragmatic decision thresholds on the calibrated development scores at 0.01 increments over $[0.05,0.95]$. We evaluate expectation-maximization (EM) prior adjustment separately \citep{saerens-etal-2002-em}.
+
+\paragraph{English adaptation.}
+\label{sec:besstie-method}
+For \textsc{BESSTIE} \citep{srirag-etal-2025-besstie}, which has binary sentiment and sarcasm labels, we keep a top-three-layer fork, asymmetric loss, and calibration. A zero-initialized residual allows the sarcasm score to condition the sentiment prediction. This adaptation has neither lexical heads nor cue supervision.

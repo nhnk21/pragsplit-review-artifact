@@ -1,0 +1,27 @@
+condition: P6_V2_NO_GSCALE
+description: >-
+  Exact 1-factor ablation of PragSplit (P6_V2): keeps top-3 functional fork,
+  ASL, mid-layer skip + per-head lexical attention, and detached training-only
+  human cue-span grounding identical to P6_V2, changing ONLY eval_shared_grad_scale
+  from 0.5 to 1.0 (eta=1.0).
+overrides:
+  use_functional_fork: true
+  fork_layers: 3
+  use_lexical_mid_mix: true
+  lex_shared_grad_scale: 1.0
+  eval_shared_grad_scale: 1.0
+  use_cue_grounding: true
+  cue_dropout: 0.2
+  detach_aux_below_eval_fork: true
+  use_surface_contrast: false
+  use_residual_coupling: false
+  use_polarity_head: true
+  prag_loss_type: asl
+  lex_loss_type: asl
+  eval_loss_type: asl
+  asl_gamma_neg: 3.0
+  asl_clip: 0.05
+  lambda_cue: 0.5
+  pol_eval_nonneg_weight: 2.0
+  use_aux_literal: false
+  aux_ratio: 0.0

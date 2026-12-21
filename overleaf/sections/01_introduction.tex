@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:intro}
+
+\noindent\vi{“Mua về dùng được hai hôm rồi cất tủ làm kỷ niệm luôn.”}
+\textit{“I used it for two days, then put it away as a souvenir.”}
+This constructed example expresses dissatisfaction without a negative sentiment word. In other comments, a writer may signal a stance through sarcasm or ridicule while also using an idiom or switching into English. The model must recognize both the wording and what the speaker implies. Those predictions can rely on different parts of the same sentence.
+
+A common multi-task design feeds one pooled encoder representation to every prediction head. Sharing that representation is economical, but it can hurt some tasks. On \dataset{}, flat sharing reduces performance on idioms and code-switching relative to single-task models in our development comparisons. Simply adding a pooled rationale objective is insufficient in those comparisons. The generated rationales often begin with a literal-reading template and rarely mention several of the target phenomena (Section~\ref{sec:res-ablation}). These observations motivate a design that gives each group its own upper layers and supervises evidence at the token level.
+
+We evaluate \method{} (Figure~\ref{fig:arch}) in-domain, across the two source corpora, and on separately annotated news and forum comments. Our contributions are threefold. (1) We introduce \dataset{}, a Vietnamese benchmark with six pragmatic labels and intended polarity on 12,622 comments, and evaluate four encoders on in-domain, cross-source, and cross-platform data, including 1,000 separately annotated comments. (2) We show that PragSplit recovers lexical performance in 14 of 18 held-out comparisons against a flat baseline after Holm correction, with no significant gain for evaluative labels. (3) We show that \method{} reduces selective polarity risk on all four in-domain encoders and that human cue supervision improves evidence localization and polarity deletion results on two encoders, with mixed effects on classification.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig0_pragsplit_arch.pdf}
+\caption{\method{} routes shared token states to two copies of the top three encoder layers. The lexical path mixes a shared intermediate state with the lexical branch output. The evaluative path pools the branch output and adds a cue summary. Its gradient into the shared encoder is scaled by $\eta=0.5$. The dashed path reuses the evaluative layers and cue scorer to learn from human spans. Its stop-gradient blocks the cue loss from the shared encoder, and human spans are absent at inference.}
+\label{fig:arch}
+\end{figure*}

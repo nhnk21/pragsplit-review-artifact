@@ -1,0 +1,54 @@
+{
+  "schema_version": "pragsplit-data-v1.0",
+  "pragmatic_labels": [
+    "implicit",
+    "sarcasm",
+    "irony",
+    "idiom",
+    "code_switch",
+    "mocking"
+  ],
+  "lexical_labels": [
+    "idiom",
+    "code_switch"
+  ],
+  "lexical_indices": [
+    3,
+    4
+  ],
+  "evaluative_labels": [
+    "implicit",
+    "sarcasm",
+    "irony",
+    "mocking"
+  ],
+  "evaluative_indices": [
+    0,
+    1,
+    2,
+    5
+  ],
+  "polarity_labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "emotion_labels": [
+    "anger",
+    "disgust",
+    "enjoyment",
+    "fear",
+    "sadness",
+    "surprise",
+    "other"
+  ],
+  "length_strata": {
+    "short_le15": "word_len <= 15",
+    "mid_16_30": "16 <= word_len <= 30",
+    "long_gt30": "word_len > 30"
+  },
+  "viisa_3to2_projection": {
+    "formula": "s_pos(x) = sigmoid(logit_pos(x) - logit_neg(x)) = P(pos|x) / (P(pos|x) + P(neg|x))",
+    "decision_rule": "predict positive iff s_pos(x) > 0.5"
+  }
+}

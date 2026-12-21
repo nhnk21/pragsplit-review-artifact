@@ -1,0 +1,22 @@
+condition: P6_V2
+description: P5_V2 + M2_v2 (Masked human cue_texts span supervision detached below eval_layers + cue_dropout=0.2); zero aux_literal.
+overrides:
+  prag_loss_type: asl
+  lex_loss_type: asl
+  eval_loss_type: asl
+  asl_gamma_pos: 0.0
+  asl_gamma_neg: 3.0
+  asl_clip: 0.05
+  fork_layers: 3
+  use_lexical_mid_mix: true
+  lex_shared_grad_scale: 1.0
+  eval_shared_grad_scale: 0.5
+  cue_dropout: 0.2
+  detach_aux_below_eval_fork: true
+  lambda_pol: 1.0
+  lambda_cue: 0.5
+  pol_eval_nonneg_weight: 2.0
+  use_aux_literal: false
+  aux_ratio: 0.0
+  use_temperature_scaling: true
+  use_em_prior_shift: true

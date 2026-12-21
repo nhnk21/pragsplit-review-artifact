@@ -1,0 +1,56 @@
+\section{What Human Cues Add}
+\label{sec:analysis}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_mechanistic_faithfulness_and_aurc.pdf}
+\caption{Evidence and selective prediction on the PhoBERT in-domain test. Left: cue localization and calibrated polarity scores when the top 20\% of ranked tokens are removed or retained (three seeds, 450 comments). Right: polarity AURC and annotation-disagreement AUROC (five seeds). See Table~\ref{tab:causal-faith} for cue and deletion results, Table~\ref{tab:indomain-effects} for in-domain AURC differences, and Table~\ref{tab:fixed-coverage} for fixed-coverage error.}
+\label{fig:mech}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Backbone & Measure & Shuffled spans & Human spans & Human $-$ shuffled \\
+\midrule
+PhoBERT & In-domain test PR-AUC & 41.80 & 40.89 & $-0.91$ \\
+ & CP-Random PR-AUC & 38.50 & 38.89 & $+0.39$ \\
+ & CP-Challenge PR-AUC & 59.90 & 60.30 & $+0.40$ \\
+ & In-domain test polarity AURC $\downarrow$ & 12.99 & 12.57 & $-0.42$ \\
+ & Token-level cue AUROC & 54.62 & 84.84 & $+30.22$ \\
+\midrule
+mDeBERTa & In-domain test PR-AUC & 37.44 & 38.17 & $+0.73$ \\
+ & CP-Random PR-AUC & 33.96 & 33.85 & $-0.11$ \\
+ & CP-Challenge PR-AUC & 57.51 & 56.25 & $-1.26$ \\
+ & In-domain test polarity AURC $\downarrow$ & 14.12 & 14.90 & $+0.78$ \\
+ & Token-level cue AUROC & 53.26 & 82.95 & $+29.69$ \\
+\bottomrule
+\end{tabular}
+\caption{Post-freeze comparison of shuffled and human spans on three matched seeds per backbone. Token AUROC uses the controlled erasure cohort (450 PhoBERT and 464 mDeBERTa test comments). The upper-level classification metrics use their respective full splits. Appendix~\ref{app:controls} gives protocol details and paired comparisons.}
+\label{tab:cue-summary}
+\end{table*}
+
+\paragraph{Localization improves.}
+On held-out comments with partial human spans, the model assigns 69.7--73.7\% of its cue mass inside the spans across the four five-seed encoders. Uniform attention assigns 51.7--53.4\% on the same sets. In the matched two-backbone control, replacing human spans with shuffled spans brings token-level cue AUROC down from 84.84 to 54.62 on PhoBERT and from 82.95 to 53.26 on mDeBERTa (Table~\ref{tab:cue-summary}).
+
+\paragraph{Classification effects vary.}
+Shuffled spans have higher in-domain PR-AUC on PhoBERT and higher CP-Challenge PR-AUC on mDeBERTa. Human spans have the nominal advantage on PhoBERT CP-Challenge and mDeBERTa in-domain. The paired 95\% intervals for overall PR-AUC span zero in all six comparisons (e.g., $[-1.94,0.28]$ pp on the PhoBERT test). For polarity AURC, the lower point estimate changes with the backbone. These results motivate interpreting the human spans primarily as evidence supervision. Whether shuffling acts as a form of regularization remains an open mechanism question.
+
+\paragraph{Token deletion tests input relevance.}
+Following ERASER \citep{deyoung-etal-2020-eraser}, we remove or retain the top-ranked 20\% of tokens and measure the change in calibrated confidence. Human-cue rankings lead to larger polarity confidence drops on deletion and smaller drops on retention than shuffled-cue rankings on both backbones. On PhoBERT, the human-cue deletion and retention drops are 16.28 and 10.17 pp, versus 5.28 and 24.51 for shuffled cues. On mDeBERTa, the corresponding values are 19.15 and 13.68, versus 7.46 and 28.57. Evaluative deletion effects are weaker over all cued comments and strengthen when restricted to comments with an evaluative label or cues marked by both annotators (Table~\ref{tab:causal-faith}). Gradient-based saliency remains competitive on the evaluative heads.
+
+Zeroing the cue summary changes polarity F1 only slightly on the cued subset, despite larger changes when the summaries are permuted. Together, the tests show that the cue scorer can highlight relevant input tokens while other features continue to support the classifier. 
+
+\paragraph{Different evidence for the two prediction tasks.}
+Many comments marked with a human span express ordinary polarity without an evaluative label. This is useful supervision for deciding which words convey sentiment, but it dilutes an analysis that asks whether deletion changes the evaluative score. In the evaluative-positive subset, the cue deletion drop increases to 5.94 points on PhoBERT and 4.47 points on mDeBERTa. Gradient attribution aimed directly at evaluative predictions still produces substantial changes on the same subsets. The strongest interpretation of the cue results is that they improve human-span agreement and sensitivity to polarity evidence under these perturbations. The evaluative results depend more on which comments and scores are analyzed.
+
+\subsection{When a plausible cue still yields the wrong label}
+\label{sec:case-analysis}
+
+The opening example received an implicit-sentiment score of 0.08 from \method{}, below its development threshold of 0.16. The model also assigned neutral polarity a probability of 0.67. It nevertheless placed 82\% of its cue mass in the annotated span. The higher cue overlap and the missed evaluation occur on the same input, so a cue overlap score cannot substitute for checking whether the model recovered the intended stance.
+
+A second illustration shows the converse value of separating the labels. In \vi{“Lúc đầu tưởng flop mà ai ngờ trình diễn quá đỉnh, đúng kiểu plot twist luôn”} (\textit{“I thought it would flop, but the performance was excellent, a real plot twist”}), the flat model assigns 0.58 to an idiom that the example does not contain. \method{} avoids this false positive and assigns code-switching 0.94, up from 0.40. The two constructed examples illustrate different failure modes in the same PhoBERT checkpoint comparison. The remaining examples and the decision thresholds appear in Table~\ref{tab:vi-qual-full}.
+
+

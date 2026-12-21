@@ -1,0 +1,12 @@
+condition: B2_PCGRAD
+description: Flat MTL with PCGrad gradient conflict projection across 3 task groups (L_eval, L_lex, L_pol; sqrt-BCE).
+overrides:
+  prag_loss_type: sqrt_bce
+  lambda_pol: 1.0
+  lambda_cue: 0.0
+  pol_eval_nonneg_weight: 1.0
+  use_aux_literal: false
+  aux_ratio: 0.0
+  use_pcgrad: true
+  use_temperature_scaling: false
+  use_em_prior_shift: false

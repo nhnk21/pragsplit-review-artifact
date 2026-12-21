@@ -1,0 +1,142 @@
+{
+  "schema_version": "pragsplit-freeze-provenance-v1",
+  "split_manifest_sha256": {
+    "manifests/v1_splits.jsonl": "e1ad243ef1ce4850aef61e1280b005178effe4f46f4578be0840610791073691",
+    "manifests/v1_dedup_exclusions.json": "e91e93858d220fd8927b6d8a5d27ed3cb12ad7bc3c5be5e0123ebc7e17f7c256",
+    "manifests/h4_bidirectional_splits.json": "755cf3b9ae211c350faa7140c944cbf2423ea14a981261f90745f92976d1888a",
+    "manifests/h6_splits.jsonl": "a827a2f318bd529552c4587345f298373b8c430bcdbab1b57acff1b74d2e54db",
+    "manifests/h6_spotcheck_50_summary.json": "7485aa41b721b3887f3810c323fd02a9b3681fe80125d40a64cb7e1c1c542436",
+    "manifests/v1_test_eval_cue_offsets.json": "690f4d7c7977c664974dcdd7d42276983264e19ca8f769749bd9c797186daa0f",
+    "manifests/external_splits.json": "4364841953fe3c307bdb8e8d894ab56369f0a515ebf29f019174a911a65f3262"
+  },
+  "evaluation_chronology_and_classification": {
+    "frozen_primary": {
+      "seeds": [
+        17,
+        29,
+        43,
+        59,
+        71
+      ],
+      "n_seeds": 5,
+      "hyperparameter_selection_split": "v1/dev only (8,352 train / 2,104 dev; zero held-out feedback)",
+      "primary_contrast": "PragSplit (B2 + ASL + Top-3 Semantic Fork + Detached Cue Supervision, w_eval_nonneg=2.0) vs. Flat MTL (B2)",
+      "confirmatory_family_correction": "Pre-specified Holm-Bonferroni within each evaluation family (6-way CrossSource, 4-way CP-Random, 4-way CP-Challenge, 4-way v1/test, 3-way English BESSTIE)",
+      "note_on_w_eval_nonneg": "Frozen primary runs retain w_eval_nonneg=2.0 as selected on v1/dev prior to unsealing held-out splits; post-freeze exploratory evaluation showed w_eval_nonneg=1.0 performs comparably and is documented as an exploratory simpler default.",
+      "note_on_selective_polarity_chronology": "Selective polarity AURC, E-AURC, Risk@Coverage, and human-disagreement A!=B AUROC are computed directly on the unmodified frozen S=5 checkpoint predictions (identical saved temperature-scaled polarity probabilities, zero retraining or hyperparameter tuning), but were added as post-freeze secondary evaluation metrics alongside the pre-specified pragmatic PR-AUC, Pos-F1, and Brier endpoints."
+    },
+    "post_freeze_exploratory": {
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "n_seeds": 3,
+      "scope": "Mechanistic ablations, architecture/capacity/symmetry controls, matched-loss B1+ASL+PoolMid specialists, 5-seed mDeBERTa-v3-base control extensions (Flat+PoolMid, Branch-Adapter+Cue), mDeBERTa +Fork (eta=1.0), 2x2 factorial DiD, and post-hoc faithfulness checks run after unsealing held-out splits.",
+      "multiplicity_correction": "Benjamini-Hochberg step-up FDR applied separately per metric across 4 metrics (m=147 global contrast-split tests per metric: m=93 PhoBERT-base-v2, m=54 mDeBERTa-v3-base; 588 total exploratory rows in results_summary/post_freeze_exploratory_contrasts_147x4.json), plus separate BH-FDR across matched B1+ASL+PoolMid contrasts.",
+      "exploratory_controls_phobert": [
+        "b1_lexical_specialists",
+        "b1_asl_poolmid_lexical_specialists",
+        "p4_cap_fixed",
+        "p4_par",
+        "p4_flat_pool_mid",
+        "p4_par_asym",
+        "p4_adapter",
+        "p4_adapter_cue",
+        "sym_fork_semantic",
+        "sym_fork_rand1",
+        "p5_v2",
+        "p5_no_gscale",
+        "p5_rand_r1",
+        "p5_rand_r2",
+        "p5_rand_r3",
+        "p5_rat",
+        "p6_shuf",
+        "p6_w1",
+        "b2_pcgrad",
+        "p4_pcgrad"
+      ],
+      "exploratory_controls_mdeberta": [
+        "b1_lexical_specialists",
+        "b1_asl_poolmid_lexical_specialists",
+        "p4_par",
+        "p4_flat_pool_mid_s5",
+        "p4_adapter",
+        "p4_adapter_cue_s5_and_s10",
+        "p6_v2_s10_paired_stability",
+        "p5_v2",
+        "p5_no_gscale",
+        "p6_v2_no_gscale",
+        "p5_rand_r1",
+        "p6_shuf",
+        "qwen25_7b_lora_ood_s1"
+      ]
+    }
+  },
+  "clean_vs_full_split_mapping": {
+    "v1_train": {
+      "raw_rows": 8412,
+      "dev_deduped_rows": 8352,
+      "removed_rows": 60,
+      "rule": "Character similarity >= 0.85 or stripped-punctuation exact match against v1/dev"
+    },
+    "v1_test": {
+      "full_rows": 2106,
+      "clean_rows": 2047,
+      "removed_rows": 59,
+      "breakdown": {
+        "near_duplicate_vs_v1_train": 49,
+        "punct_or_emoji_only_noise": 10
+      }
+    },
+    "cross_platform_h6": {
+      "cp_random_rows": 600,
+      "cp_challenge_rows": 400,
+      "logged_near_duplicates_retained": 2,
+      "logged_similarities": [
+        0.878,
+        0.882
+      ],
+      "sensitivity_removing_both": {
+        "max_abs_delta_pp_pr_f1_fpr": 0.087,
+        "max_abs_delta_pr_auc_pp": 0.06,
+        "max_abs_delta_brier": 0.00081
+      }
+    }
+  },
+  "checkpoint_and_parameter_provenance": {
+    "mdeberta_faithfulness_runs": {
+      "eval4_grad_only_run": {
+        "summary_key": "calibrated_within_model_mdeberta_s3",
+        "n_cued": 464,
+        "gradient_target": "eval4_only (polarity erasure omitted for mismatched gradient)",
+        "plus_cue_pol_del20_comp_suff": [
+          17.65,
+          11.78
+        ]
+      },
+      "true_pol_grad_run": {
+        "summary_key": "calibrated_within_model_true_polgrad_mdeberta_s3",
+        "n_cued": 464,
+        "gradient_target": "target_matched_pol_grad_and_eval4_grad",
+        "plus_cue_pol_del20_comp_suff": [
+          19.15,
+          13.68
+        ],
+        "pol_grad_pol_del20_comp_suff": [
+          17.14,
+          21.73
+        ],
+        "provenance_note": "Evaluated on an independently retrained S=3 [17,29,43] mDeBERTa-v3-base PragSplit checkpoint set with identical hyperparameters after adding target-matched Polarity Input x Gradient logging; modest run-to-run variation reflects checkpoint re-training variance."
+      }
+    },
+    "flat_pool_mid_parameter_count": {
+      "backbone": "vinai/phobert-base-v2",
+      "b2_total_params": 135005193,
+      "flat_pool_mid_total_params": 139140111,
+      "added_params_over_b2": 4134918,
+      "total_params_millions": 139.1,
+      "breakdown": "Base PhoBERT-base-v2 (135.01M) + 7 per-head TokenAttentionPool modules (6 pragmatic + 1 polarity) and H_mid linear skip-fusion projections (+4.13M)."
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "schema_version": "vipragsent-llm-prompts-v2.0",
+  "purpose": "Local open-weight 7B LLM prompt specifications (Qwen2.5-7B-Instruct, Vistral-7B-Chat) for Vietnamese pragmatic sentiment and ViISA evaluation. Few-shot exemplars store IDs and labels only; hydrate texts locally from reconstructed v1/train.jsonl via --exemplar-source-jsonl.",
+  "decoding": {
+    "temperature": 0.0,
+    "do_sample": false,
+    "top_p": 1.0,
+    "seed": 17,
+    "max_new_tokens": {
+      "zero_shot": 128,
+      "eight_shot": 128,
+      "pmp": 240
+    }
+  },
+  "required_output_keys": [
+    "implicit",
+    "sarcasm",
+    "irony",
+    "idiom",
+    "code_switch",
+    "mocking",
+    "polarity_intended"
+  ],
+  "allowed_values": {
+    "binary_pragmatic": [
+      0,
+      1
+    ],
+    "polarity_intended": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "zero_shot": {
+    "system": "Bạn là chuyên gia phân tích ngữ dụng và cảm xúc tiếng Việt. Chỉ trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm markdown, không giải thích ngoài JSON).",
+    "user_template": "Hãy phân loại bình luận tiếng Việt sau theo đúng 7 trường JSON:\n- implicit (0 hoặc 1): thái độ/đánh giá được truyền đạt gián tiếp từ tình huống hoặc câu hỏi tu từ mà không có từ cảm xúc trực tiếp.\n- sarcasm (0 hoặc 1): châm biếm đảo cực chặt — nghĩa bề mặt tích cực/lịch sự nhưng ý định tiêu cực (hoặc ngược lại).\n- irony (0 hoặc 1): trớ trêu, nghịch lý giữa kỳ vọng và thực tế (không nhất thiết đảo cực).\n- idiom (0 hoặc 1): có thành ngữ, tục ngữ hoặc cách ví von phi nghĩa đen.\n- code_switch (0 hoặc 1): có từ/cụm từ tiếng Anh mang nội dung chèn vào câu tiếng Việt (KHÔNG tính tên riêng, thương hiệu, từ thông dụng như OK/Internet, hay viết tắt kỹ thuật như CPU/GPU).\n- mocking (0 hoặc 1): chế giễu, cà khịa, hạ thấp một đối tượng/hành vi cụ thể (có thể mang sắc thái đùa vui tích cực hoặc tiêu cực).\n- polarity_intended (\"negative\", \"neutral\", hoặc \"positive\"): cực tính thực chất theo ý định người nói.\n\nCác cờ ngữ dụng độc lập và có thể đồng thời bằng 1 hoặc đều bằng 0.\nTrả về DUY NHẤT JSON với đúng 7 khóa: {\"implicit\": 0|1, \"sarcasm\": 0|1, \"irony\": 0|1, \"idiom\": 0|1, \"code_switch\": 0|1, \"mocking\": 0|1, \"polarity_intended\": \"negative\"|\"neutral\"|\"positive\"}.\n\nBình luận: {text}"
+  },
+  "eight_shot": {
+    "exemplar_source": "v1/train.jsonl (ID-only references; hydrate locally at runtime)",
+    "system": "Bạn là chuyên gia phân tích ngữ dụng và cảm xúc tiếng Việt. Dựa theo tiêu chí và 8 ví dụ mẫu dưới đây, hãy phân loại bình luận cuối cùng. Chỉ trả về DUY NHẤT một đối tượng JSON hợp lệ với đúng 7 khóa, không thêm bất kỳ văn bản nào khác.",
+    "rubric_prefix": "Tiêu chí 7 trường: implicit (ẩn ý không có từ cảm xúc trực tiếp), sarcasm (đảo cực bề mặt vs ý định), irony (nghịch lý kỳ vọng vs thực tế), idiom (thành ngữ/ví von phi nghĩa đen), code_switch (từ tiếng Anh mang nội dung, trừ tên riêng/viết tắt kỹ thuật), mocking (chế giễu đối tượng cụ thể), polarity_intended (\"negative\"|\"neutral\"|\"positive\").",
+    "exemplars": [
+      {
+        "example_id": "vps_01ca5402c1ebf8a6",
+        "stratum": "sarcasm_surface_pos_to_neg",
+        "output": {
+          "implicit": 1,
+          "sarcasm": 1,
+          "irony": 1,
+          "idiom": 0,
+          "code_switch": 0,
+          "mocking": 1,
+          "polarity_intended": "negative"
+        }
+      },
+      {
+        "example_id": "vps_009f2c9999ceb8bd",
+        "stratum": "irony_without_sarcasm",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 1,
+          "idiom": 0,
+          "code_switch": 0,
+          "mocking": 1,
+          "polarity_intended": "negative"
+        }
+      },
+      {
+        "example_id": "vps_00ab9760c770600f",
+        "stratum": "implicit_only",
+        "output": {
+          "implicit": 1,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 0,
+          "code_switch": 0,
+          "mocking": 0,
+          "polarity_intended": "negative"
+        }
+      },
+      {
+        "example_id": "vps_007a180ddcbe7c4e",
+        "stratum": "idiom_only",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 1,
+          "code_switch": 0,
+          "mocking": 0,
+          "polarity_intended": "negative"
+        }
+      },
+      {
+        "example_id": "vps_00d925b7a88e312a",
+        "stratum": "code_switch_only",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 0,
+          "code_switch": 1,
+          "mocking": 0,
+          "polarity_intended": "positive"
+        }
+      },
+      {
+        "example_id": "vps_018325a0892b0bb6",
+        "stratum": "mocking_non_negative",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 0,
+          "code_switch": 1,
+          "mocking": 1,
+          "polarity_intended": "positive"
+        }
+      },
+      {
+        "example_id": "vps_000d7069d05494a7",
+        "stratum": "literal_negative_all_zero",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 0,
+          "code_switch": 0,
+          "mocking": 0,
+          "polarity_intended": "negative"
+        }
+      },
+      {
+        "example_id": "vps_002225151355f680",
+        "stratum": "literal_neutral_all_zero",
+        "output": {
+          "implicit": 0,
+          "sarcasm": 0,
+          "irony": 0,
+          "idiom": 0,
+          "code_switch": 0,
+          "mocking": 0,
+          "polarity_intended": "neutral"
+        }
+      }
+    ],
+    "user_template": "Bình luận: {text}"
+  },
+  "pmp": {
+    "reference": "Pragmatic Metacognitive Prompting (Lee et al., 2025) adapted with Vietnamese natural base-rate calibration and structured JSON reasoning fields.",
+    "system": "Bạn là chuyên gia phân tích ngữ dụng tiếng Việt có tư duy siêu nhận thức (metacognitive pragmatic analysis). Hãy kiểm tra cẩn thận sự khác biệt giữa nghĩa bề mặt và ý định thực sự, tôn trọng phân bố tự nhiên của văn bản đời thường, và CHỈ trả về DUY NHẤT một đối tượng JSON hợp lệ (không markdown, không văn bản ngoài JSON).",
+    "user_template": "Hãy phân tích bình luận tiếng Việt dưới đây theo quy trình siêu nhận thức 3 bước rồi xuất kết quả trong DUY NHẤT một đối tượng JSON:\n\nCẢNH BÁO PHÂN BỐ TỰ NHIÊN (QUAN TRỌNG):\n- Phần lớn (~70–90%) bình luận mạng xã hội và tin tức tiếng Việt là diễn đạt TRỰC TIẾP (cả 6 nhãn ngữ dụng đều bằng 0). Đặc biệt, sarcasm (đảo cực chặt) và idiom rất hiếm trong ngôn ngữ tự nhiên (<5%).\n- KHÔNG gán nhầm lời chỉ trích/buồn bã thẳng thắn thành sarcasm hay implicit. Chỉ gán 1 khi có bằng chứng ngôn từ rõ ràng ngay trong câu; không suy đoán bối cảnh ngoài văn bản.\n- Lưu ý: bình luận có mocking/irony/code_switch vẫn có thể mang cực tính \"positive\" hoặc \"neutral\" (ví dụ trêu đùa thân mật), không tự động gán \"negative\".\n\nQuy trình 3 bước điền trực tiếp vào JSON:\n1. \"surface_polarity\": cực tính bề mặt theo nghĩa đen (\"negative\"|\"neutral\"|\"positive\").\n2. \"cue_evidence\": trích nguyên văn cụm từ tạo tín hiệu ngữ dụng nếu có, ngược lại để \"\".\n3. \"incongruity_check\": 1 cụm ngắn (<15 từ) kiểm tra xem có đảo cực thực sự / nghịch lý kỳ vọng / chế giễu đối tượng hay chỉ là cảm xúc trực tiếp.\nSau đó điền chính xác 7 nhãn chuẩn:\n- \"implicit\" (0|1): đánh giá gián tiếp không dùng từ cảm xúc trực tiếp.\n- \"sarcasm\" (0|1): CHỈ 1 nếu surface_polarity đối nghịch rõ rệt với polarity_intended (khen để chê hoặc chê để khen).\n- \"irony\" (0|1): nghịch lý kỳ vọng vs thực tế.\n- \"idiom\" (0|1): thành ngữ/tục ngữ/ví von phi nghĩa đen.\n- \"code_switch\" (0|1): từ tiếng Anh mang nội dung (trừ tên riêng, OK/Internet, viết tắt kỹ thuật).\n- \"mocking\" (0|1): chế giễu đối tượng/hành vi cụ thể.\n- \"polarity_intended\" (\"negative\"|\"neutral\"|\"positive\"): cực tính thực chất theo ý định người nói.\n\nTrả về DUY NHẤT JSON với đúng 10 khóa: {\"surface_polarity\": ..., \"cue_evidence\": ..., \"incongruity_check\": ..., \"implicit\": 0|1, \"sarcasm\": 0|1, \"irony\": 0|1, \"idiom\": 0|1, \"code_switch\": 0|1, \"mocking\": 0|1, \"polarity_intended\": ...}.\n\nBình luận: {text}"
+  },
+  "viisa_zero_shot": {
+    "purpose": "Open Vietnamese ViISA (INLG 2025, n=302) zero-shot binary implicit sentiment comparison for Qwen2.5-7B-Instruct.",
+    "system": "Bạn là chuyên gia phân tích cảm xúc ẩn ý tiếng Việt. Chỉ trả về DUY NHẤT một đối tượng JSON hợp lệ.",
+    "user_template": "Xác định cực tính thực chất (theo ý định người nói, sau khi giải mã ẩn ý/mỉa mai nếu có) của câu tiếng Việt sau. Trả về DUY NHẤT JSON: {\"polarity\": \"negative\"|\"positive\"}.\n\nCâu: {text}"
+  },
+  "viisa_pmp": {
+    "purpose": "Open Vietnamese ViISA (INLG 2025, n=302) PMP binary implicit sentiment comparison for Qwen2.5-7B-Instruct.",
+    "system": "Bạn là chuyên gia phân tích ngữ dụng tiếng Việt. Hãy suy luận ngắn gọn sự khác biệt giữa nghĩa bề mặt và ý định thực sự bên trong JSON, rồi quyết định cực tính. Chỉ trả về DUY NHẤT một đối tượng JSON hợp lệ.",
+    "user_template": "Phân tích cảm xúc ẩn ý của câu tiếng Việt sau (lưu ý cả những trường hợp khen gián tiếp/tích cực ẩn ý, không mặc định mọi câu ẩn ý đều tiêu cực). Trả về DUY NHẤT JSON với đúng 3 khóa: {\"surface_reading\": \"negative\"|\"neutral\"|\"positive\", \"intended_reasoning\": \"<1 câu ngắn>\", \"polarity\": \"negative\"|\"positive\"}.\n\nCâu: {text}"
+  }
+}

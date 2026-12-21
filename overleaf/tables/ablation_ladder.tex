@@ -1,0 +1,28 @@
+\texttt{B0} (TF-IDF + LR, non-neural) & 27.48 & 18.89 & 44.67 & 32.27 & 51.14 & 50.24 & 0.1055 \\
+\midrule
+\textbf{\textsc{PhoBERT-base-v2} ($S=5$)} & & & & & & & \\
+\texttt{B1} (Single-Task Lex-2) & -- & -- & 66.67 & -- & -- & -- & -- \\
+\texttt{B2} (Flat MTL) & 40.43{\scriptsize$\pm$0.37} & 28.35 & 64.60 & 45.73{\scriptsize$\pm$1.15} & 52.66 & 46.42 & 0.0524 \\
+\texttt{B3} (\texttt{B2} + Pooled Rationale) & 40.72{\scriptsize$\pm$1.11} & 28.74 & 64.66 & 45.50{\scriptsize$\pm$1.44} & 53.17 & 47.91 & 0.0524 \\
+\texttt{+ASL} (\texttt{B2} + ASL/Cal.) & 40.71{\scriptsize$\pm$0.61} & 28.00 & 66.13 & 45.41{\scriptsize$\pm$0.50} & 54.90 & 49.25 & 0.0526 \\
+\texttt{+Fork} (+Top-3 Fork) & 42.58{\scriptsize$\pm$1.13} & 29.70 & 68.35 & 46.42{\scriptsize$\pm$0.58} & 53.80 & 47.96 & 0.0514 \\
+\texttt{+Cue} (\method{}, +Cue) & 42.67{\scriptsize$\pm$0.75} & 29.69 & \textbf{68.64} & 47.11{\scriptsize$\pm$0.52} & \textbf{55.56} & \textbf{52.18} & \textbf{0.0508} \\
+\texttt{+Contrast} (+Contrast, Abl.) & \textbf{42.72{\scriptsize$\pm$0.63}} & 29.84 & 68.50 & 46.96{\scriptsize$\pm$0.64} & 54.53 & 50.26 & 0.0509 \\
+\midrule
+\textbf{\textsc{ViSoBERT} ($S=5$)} & & & & & & & \\
+\texttt{B1} (Single-Task Lex-2) & -- & -- & \textbf{62.68} & -- & -- & -- & -- \\
+\texttt{B2} (Flat MTL) & 37.60{\scriptsize$\pm$0.54} & 28.19 & 56.44 & 43.98{\scriptsize$\pm$1.04} & 56.58 & 54.95 & 0.0541 \\
+\texttt{B3} (\texttt{B2} + Pooled Rationale) & 37.98{\scriptsize$\pm$0.96} & 27.70 & 58.53 & 43.23{\scriptsize$\pm$0.85} & 55.34 & 51.84 & 0.0541 \\
+\texttt{+ASL} (\texttt{B2} + ASL/Cal.) & 37.21{\scriptsize$\pm$0.44} & 28.02 & 55.60 & 42.85{\scriptsize$\pm$0.51} & 56.66 & 51.40 & 0.0545 \\
+\texttt{+Fork} (+Top-3 Fork) & \textbf{38.95{\scriptsize$\pm$0.34}} & 27.76 & 61.34 & 44.46{\scriptsize$\pm$0.39} & \textbf{57.85} & 51.05 & \textbf{0.0529} \\
+\texttt{+Cue} (\method{}, +Cue) & 38.92{\scriptsize$\pm$0.56} & 28.20 & 60.35 & 43.81{\scriptsize$\pm$0.46} & 57.60 & \textbf{56.80} & 0.0532 \\
+\texttt{+Contrast} (+Contrast, Abl.) & 38.85{\scriptsize$\pm$0.41} & 28.21 & 60.13 & 43.87{\scriptsize$\pm$0.46} & 57.25 & 55.88 & 0.0532 \\
+\midrule
+\textbf{\textsc{mDeBERTa-v3-base} ($S=5$)} & & & & & & & \\
+\texttt{B1} (Single-Task Lex-2) & -- & -- & 62.52 & -- & -- & -- & -- \\
+\texttt{B2} (Flat MTL) & 34.15{\scriptsize$\pm$1.09} & 23.70 & 55.06 & 39.78{\scriptsize$\pm$0.94} & 54.27 & 49.51 & 0.0559 \\
+\texttt{B3} (\texttt{B2} + Pooled Rationale) & 34.32{\scriptsize$\pm$0.48} & 23.20 & 56.56 & 40.33{\scriptsize$\pm$0.81} & 53.14 & 46.09 & 0.0556 \\
+\texttt{+ASL} (\texttt{B2} + ASL/Cal.) & 34.46{\scriptsize$\pm$0.78} & 22.60 & 58.18 & 39.79{\scriptsize$\pm$0.81} & 53.98 & 48.14 & 0.0558 \\
+\texttt{+Fork} (+Top-3 Fork) & 38.65{\scriptsize$\pm$0.52} & 25.14 & 65.66 & 42.55{\scriptsize$\pm$0.51} & \textbf{55.71} & 48.07 & \textbf{0.0531} \\
+\texttt{+Cue} (\method{}, +Cue) & \textbf{38.76{\scriptsize$\pm$0.78}} & 25.02 & 66.24 & 42.76{\scriptsize$\pm$0.30} & 53.76 & 50.96 & 0.0531 \\
+\texttt{+Contrast} (+Contrast, Abl.) & 38.31{\scriptsize$\pm$0.71} & 24.32 & \textbf{66.29} & 42.10{\scriptsize$\pm$0.77} & 54.47 & \textbf{53.30} & 0.0531

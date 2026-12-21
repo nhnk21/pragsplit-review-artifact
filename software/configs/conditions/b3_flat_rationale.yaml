@@ -1,0 +1,8 @@
+condition: B3
+description: B2 + baseline 2-layer 128-d pooled GPT-4o-mini rationale decoder (beta=0.1, training-only, dropped at inference).
+overrides:
+  prag_loss_type: sqrt_bce
+  lambda_pol: 1.0
+  lambda_rat: 0.1
+  use_temperature_scaling: false
+  use_em_prior_shift: false

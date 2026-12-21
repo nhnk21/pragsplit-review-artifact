@@ -1,0 +1,1990 @@
+{
+  "split_keys": [
+    "v1_test_full",
+    "v1_test_clean"
+  ],
+  "conditions": {
+    "phobert_base_flat_mtl_aux_rat": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "vinai/phobert-base",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.3746,
+            "sd": 0.00484
+          },
+          "eval4_pr_auc": {
+            "mean": 0.28111,
+            "sd": 0.00579
+          },
+          "lex2_pr_auc": {
+            "mean": 0.5616,
+            "sd": 0.01165
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.40971,
+            "sd": 0.00751
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.417,
+            "sd": 0.0044
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.41146,
+            "sd": 0.00069
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.39915,
+            "sd": 0.01376
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.33972,
+            "sd": 0.00527
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.57157,
+            "sd": 0.00548
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.68005,
+            "sd": 0.0029
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.68063,
+            "sd": 0.00412
+          },
+          "fpr_orig": {
+            "mean": 0.0534,
+            "sd": 0.00691
+          },
+          "fpr_refit": {
+            "mean": 0.06763,
+            "sd": 0.00746
+          },
+          "ece_raw": {
+            "mean": 0.05101,
+            "sd": 0.01437
+          },
+          "ece_platt": {
+            "mean": 0.01129,
+            "sd": 8e-05
+          },
+          "brier_raw": {
+            "mean": 0.06912,
+            "sd": 0.00688
+          },
+          "brier_platt": {
+            "mean": 0.0551,
+            "sd": 0.00015
+          },
+          "nll_raw": {
+            "mean": 0.24695,
+            "sd": 0.02176
+          },
+          "nll_platt": {
+            "mean": 0.20164,
+            "sd": 0.00117
+          },
+          "pol_overall_f1": {
+            "mean": 0.68391,
+            "sd": 0.01012
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.59369,
+            "sd": 0.01549
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.35927,
+            "sd": 0.04533
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.53891,
+            "sd": 0.068
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.36,
+            "sd": 0.06928
+          },
+          "pol_ece_raw": {
+            "mean": 0.08267,
+            "sd": 0.01719
+          },
+          "pol_ece_temp": {
+            "mean": 0.0479,
+            "sd": 0.00725
+          },
+          "pol_nll_raw": {
+            "mean": 0.79831,
+            "sd": 0.0629
+          },
+          "pol_nll_temp": {
+            "mean": 0.70056,
+            "sd": 0.00963
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.37576,
+            "sd": 0.00539
+          },
+          "eval4_pr_auc": {
+            "mean": 0.28228,
+            "sd": 0.00576
+          },
+          "lex2_pr_auc": {
+            "mean": 0.56272,
+            "sd": 0.01177
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.41053,
+            "sd": 0.00704
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.41785,
+            "sd": 0.00403
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.41227,
+            "sd": 0.00116
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.39994,
+            "sd": 0.01381
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.34031,
+            "sd": 0.00515
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.57292,
+            "sd": 0.00441
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.67983,
+            "sd": 0.00262
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.68034,
+            "sd": 0.00395
+          },
+          "fpr_orig": {
+            "mean": 0.05472,
+            "sd": 0.00716
+          },
+          "fpr_refit": {
+            "mean": 0.06933,
+            "sd": 0.00757
+          },
+          "ece_raw": {
+            "mean": 0.05226,
+            "sd": 0.01477
+          },
+          "ece_platt": {
+            "mean": 0.01163,
+            "sd": 0.00035
+          },
+          "brier_raw": {
+            "mean": 0.07065,
+            "sd": 0.00697
+          },
+          "brier_platt": {
+            "mean": 0.05631,
+            "sd": 0.00023
+          },
+          "nll_raw": {
+            "mean": 0.25196,
+            "sd": 0.02204
+          },
+          "nll_platt": {
+            "mean": 0.20547,
+            "sd": 0.00133
+          },
+          "pol_overall_f1": {
+            "mean": 0.67827,
+            "sd": 0.00967
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.58516,
+            "sd": 0.01447
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.35448,
+            "sd": 0.04153
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.53171,
+            "sd": 0.06229
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.36986,
+            "sd": 0.07118
+          },
+          "pol_ece_raw": {
+            "mean": 0.08485,
+            "sd": 0.01711
+          },
+          "pol_ece_temp": {
+            "mean": 0.04717,
+            "sd": 0.00652
+          },
+          "pol_nll_raw": {
+            "mean": 0.80888,
+            "sd": 0.06298
+          },
+          "pol_nll_temp": {
+            "mean": 0.7064,
+            "sd": 0.00866
+          }
+        }
+      }
+    },
+    "xlm_roberta_large_flat_mtl_aux": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "FacebookAI/xlm-roberta-large",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.41434,
+            "sd": 0.00602
+          },
+          "eval4_pr_auc": {
+            "mean": 0.30833,
+            "sd": 0.00886
+          },
+          "lex2_pr_auc": {
+            "mean": 0.62635,
+            "sd": 0.01949
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.44117,
+            "sd": 0.0088
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.44556,
+            "sd": 0.00924
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.44707,
+            "sd": 0.00905
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.43796,
+            "sd": 0.01471
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.35043,
+            "sd": 0.01016
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.63581,
+            "sd": 0.02353
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.69676,
+            "sd": 0.00381
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.69678,
+            "sd": 0.00647
+          },
+          "fpr_orig": {
+            "mean": 0.0526,
+            "sd": 0.01417
+          },
+          "fpr_refit": {
+            "mean": 0.06326,
+            "sd": 0.00884
+          },
+          "ece_raw": {
+            "mean": 0.06739,
+            "sd": 0.0099
+          },
+          "ece_platt": {
+            "mean": 0.01258,
+            "sd": 0.00347
+          },
+          "brier_raw": {
+            "mean": 0.07314,
+            "sd": 0.00967
+          },
+          "brier_platt": {
+            "mean": 0.05233,
+            "sd": 0.00031
+          },
+          "nll_raw": {
+            "mean": 0.29988,
+            "sd": 0.03432
+          },
+          "nll_platt": {
+            "mean": 0.19085,
+            "sd": 0.00337
+          },
+          "pol_overall_f1": {
+            "mean": 0.6932,
+            "sd": 0.00415
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.59795,
+            "sd": 0.01409
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.33107,
+            "sd": 0.02682
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.49661,
+            "sd": 0.04024
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.35556,
+            "sd": 0.08147
+          },
+          "pol_ece_raw": {
+            "mean": 0.09498,
+            "sd": 0.02339
+          },
+          "pol_ece_temp": {
+            "mean": 0.05626,
+            "sd": 0.01622
+          },
+          "pol_nll_raw": {
+            "mean": 0.89024,
+            "sd": 0.1753
+          },
+          "pol_nll_temp": {
+            "mean": 0.68154,
+            "sd": 0.01141
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.41518,
+            "sd": 0.00635
+          },
+          "eval4_pr_auc": {
+            "mean": 0.30954,
+            "sd": 0.00904
+          },
+          "lex2_pr_auc": {
+            "mean": 0.62647,
+            "sd": 0.01952
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.4422,
+            "sd": 0.00827
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.44656,
+            "sd": 0.00887
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.44794,
+            "sd": 0.00893
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.43891,
+            "sd": 0.01466
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.35106,
+            "sd": 0.01009
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.63754,
+            "sd": 0.02296
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.69666,
+            "sd": 0.00355
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.69659,
+            "sd": 0.00637
+          },
+          "fpr_orig": {
+            "mean": 0.05396,
+            "sd": 0.01469
+          },
+          "fpr_refit": {
+            "mean": 0.06495,
+            "sd": 0.00911
+          },
+          "ece_raw": {
+            "mean": 0.06907,
+            "sd": 0.01021
+          },
+          "ece_platt": {
+            "mean": 0.01291,
+            "sd": 0.0032
+          },
+          "brier_raw": {
+            "mean": 0.07482,
+            "sd": 0.00992
+          },
+          "brier_platt": {
+            "mean": 0.05352,
+            "sd": 0.0003
+          },
+          "nll_raw": {
+            "mean": 0.30666,
+            "sd": 0.03523
+          },
+          "nll_platt": {
+            "mean": 0.19468,
+            "sd": 0.00324
+          },
+          "pol_overall_f1": {
+            "mean": 0.68763,
+            "sd": 0.00333
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.59047,
+            "sd": 0.01519
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.32594,
+            "sd": 0.03057
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.4889,
+            "sd": 0.04585
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.36073,
+            "sd": 0.08257
+          },
+          "pol_ece_raw": {
+            "mean": 0.09657,
+            "sd": 0.02382
+          },
+          "pol_ece_temp": {
+            "mean": 0.05606,
+            "sd": 0.01655
+          },
+          "pol_nll_raw": {
+            "mean": 0.90366,
+            "sd": 0.1789
+          },
+          "pol_nll_temp": {
+            "mean": 0.68963,
+            "sd": 0.01097
+          }
+        }
+      }
+    },
+    "vistral_7b_sft_aux_rat": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "Viet-Mistral/Vistral-7B-Chat",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.45752,
+            "sd": 0.015
+          },
+          "eval4_pr_auc": {
+            "mean": 0.35886,
+            "sd": 0.02279
+          },
+          "lex2_pr_auc": {
+            "mean": 0.65483,
+            "sd": 0.02386
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.47945,
+            "sd": 0.00742
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.47928,
+            "sd": 0.01154
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.47653,
+            "sd": 0.00704
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.461,
+            "sd": 0.03152
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.40211,
+            "sd": 0.00709
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.63362,
+            "sd": 0.02206
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.71734,
+            "sd": 0.0037
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.71489,
+            "sd": 0.00574
+          },
+          "fpr_orig": {
+            "mean": 0.04945,
+            "sd": 0.0024
+          },
+          "fpr_refit": {
+            "mean": 0.06084,
+            "sd": 0.00294
+          },
+          "ece_raw": {
+            "mean": 0.03697,
+            "sd": 0.00175
+          },
+          "ece_platt": {
+            "mean": 0.01333,
+            "sd": 0.00132
+          },
+          "brier_raw": {
+            "mean": 0.05613,
+            "sd": 0.00035
+          },
+          "brier_platt": {
+            "mean": 0.05041,
+            "sd": 0.00073
+          },
+          "nll_raw": {
+            "mean": 0.2233,
+            "sd": 0.00281
+          },
+          "nll_platt": {
+            "mean": 0.18138,
+            "sd": 0.00229
+          },
+          "pol_overall_f1": {
+            "mean": 0.7092,
+            "sd": 0.00998
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.63199,
+            "sd": 0.01979
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.32648,
+            "sd": 0.0387
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.48972,
+            "sd": 0.05805
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.38667,
+            "sd": 0.0611
+          },
+          "pol_ece_raw": {
+            "mean": 0.06634,
+            "sd": 0.00437
+          },
+          "pol_ece_temp": {
+            "mean": 0.04041,
+            "sd": 0.00151
+          },
+          "pol_nll_raw": {
+            "mean": 0.73337,
+            "sd": 0.01963
+          },
+          "pol_nll_temp": {
+            "mean": 0.62478,
+            "sd": 0.01264
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.45853,
+            "sd": 0.01543
+          },
+          "eval4_pr_auc": {
+            "mean": 0.36023,
+            "sd": 0.02292
+          },
+          "lex2_pr_auc": {
+            "mean": 0.65512,
+            "sd": 0.02428
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.48045,
+            "sd": 0.00767
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.4803,
+            "sd": 0.01124
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.47758,
+            "sd": 0.00675
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.46164,
+            "sd": 0.03172
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.40307,
+            "sd": 0.0071
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.63476,
+            "sd": 0.02108
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.71728,
+            "sd": 0.00379
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.71478,
+            "sd": 0.00558
+          },
+          "fpr_orig": {
+            "mean": 0.05071,
+            "sd": 0.00233
+          },
+          "fpr_refit": {
+            "mean": 0.0624,
+            "sd": 0.00316
+          },
+          "ece_raw": {
+            "mean": 0.03774,
+            "sd": 0.00172
+          },
+          "ece_platt": {
+            "mean": 0.01337,
+            "sd": 0.00115
+          },
+          "brier_raw": {
+            "mean": 0.05735,
+            "sd": 0.00032
+          },
+          "brier_platt": {
+            "mean": 0.05152,
+            "sd": 0.00079
+          },
+          "nll_raw": {
+            "mean": 0.22753,
+            "sd": 0.0026
+          },
+          "nll_platt": {
+            "mean": 0.18483,
+            "sd": 0.00249
+          },
+          "pol_overall_f1": {
+            "mean": 0.70467,
+            "sd": 0.0106
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.62394,
+            "sd": 0.02044
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.31899,
+            "sd": 0.03943
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.47848,
+            "sd": 0.05915
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.39726,
+            "sd": 0.06278
+          },
+          "pol_ece_raw": {
+            "mean": 0.06689,
+            "sd": 0.00428
+          },
+          "pol_ece_temp": {
+            "mean": 0.04124,
+            "sd": 0.00211
+          },
+          "pol_nll_raw": {
+            "mean": 0.74005,
+            "sd": 0.01966
+          },
+          "pol_nll_temp": {
+            "mean": 0.63091,
+            "sd": 0.01354
+          }
+        }
+      }
+    },
+    "vistral_7b_sft": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "Viet-Mistral/Vistral-7B-Chat",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.44525,
+            "sd": 0.01554
+          },
+          "eval4_pr_auc": {
+            "mean": 0.35046,
+            "sd": 0.00756
+          },
+          "lex2_pr_auc": {
+            "mean": 0.63485,
+            "sd": 0.04846
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.4664,
+            "sd": 0.01432
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.46316,
+            "sd": 0.01107
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.46011,
+            "sd": 0.01444
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.45603,
+            "sd": 0.0234
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.39572,
+            "sd": 0.00648
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.59803,
+            "sd": 0.02262
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.71085,
+            "sd": 0.00796
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.70637,
+            "sd": 0.00701
+          },
+          "fpr_orig": {
+            "mean": 0.04746,
+            "sd": 0.00555
+          },
+          "fpr_refit": {
+            "mean": 0.06005,
+            "sd": 0.01418
+          },
+          "ece_raw": {
+            "mean": 0.03744,
+            "sd": 0.00146
+          },
+          "ece_platt": {
+            "mean": 0.01291,
+            "sd": 9e-05
+          },
+          "brier_raw": {
+            "mean": 0.05799,
+            "sd": 0.00156
+          },
+          "brier_platt": {
+            "mean": 0.0511,
+            "sd": 0.0012
+          },
+          "nll_raw": {
+            "mean": 0.22198,
+            "sd": 0.00866
+          },
+          "nll_platt": {
+            "mean": 0.1838,
+            "sd": 0.00296
+          },
+          "pol_overall_f1": {
+            "mean": 0.70328,
+            "sd": 0.02154
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.6251,
+            "sd": 0.01854
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.3456,
+            "sd": 0.03401
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.51841,
+            "sd": 0.05102
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.40889,
+            "sd": 0.04286
+          },
+          "pol_ece_raw": {
+            "mean": 0.06508,
+            "sd": 0.00831
+          },
+          "pol_ece_temp": {
+            "mean": 0.04081,
+            "sd": 0.00765
+          },
+          "pol_nll_raw": {
+            "mean": 0.73698,
+            "sd": 0.03537
+          },
+          "pol_nll_temp": {
+            "mean": 0.63856,
+            "sd": 0.00812
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.44645,
+            "sd": 0.01529
+          },
+          "eval4_pr_auc": {
+            "mean": 0.35173,
+            "sd": 0.0076
+          },
+          "lex2_pr_auc": {
+            "mean": 0.63587,
+            "sd": 0.04765
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.46728,
+            "sd": 0.01439
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.46407,
+            "sd": 0.01147
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.46108,
+            "sd": 0.0148
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.45631,
+            "sd": 0.02297
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.3965,
+            "sd": 0.00654
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.59919,
+            "sd": 0.02294
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.71072,
+            "sd": 0.00807
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.70619,
+            "sd": 0.00737
+          },
+          "fpr_orig": {
+            "mean": 0.04869,
+            "sd": 0.00576
+          },
+          "fpr_refit": {
+            "mean": 0.06161,
+            "sd": 0.01458
+          },
+          "ece_raw": {
+            "mean": 0.03827,
+            "sd": 0.00149
+          },
+          "ece_platt": {
+            "mean": 0.01291,
+            "sd": 0.00012
+          },
+          "brier_raw": {
+            "mean": 0.05926,
+            "sd": 0.00156
+          },
+          "brier_platt": {
+            "mean": 0.05222,
+            "sd": 0.00119
+          },
+          "nll_raw": {
+            "mean": 0.22626,
+            "sd": 0.00901
+          },
+          "nll_platt": {
+            "mean": 0.1873,
+            "sd": 0.00295
+          },
+          "pol_overall_f1": {
+            "mean": 0.69879,
+            "sd": 0.0224
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.61681,
+            "sd": 0.0195
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.33902,
+            "sd": 0.0347
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.50853,
+            "sd": 0.05205
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.42009,
+            "sd": 0.04403
+          },
+          "pol_ece_raw": {
+            "mean": 0.06576,
+            "sd": 0.00836
+          },
+          "pol_ece_temp": {
+            "mean": 0.04122,
+            "sd": 0.00736
+          },
+          "pol_nll_raw": {
+            "mean": 0.74523,
+            "sd": 0.03469
+          },
+          "pol_nll_temp": {
+            "mean": 0.6455,
+            "sd": 0.00912
+          }
+        }
+      }
+    },
+    "phobert_base_multilabel_only": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "vinai/phobert-base",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.36856,
+            "sd": 0.00567
+          },
+          "eval4_pr_auc": {
+            "mean": 0.2531,
+            "sd": 0.00737
+          },
+          "lex2_pr_auc": {
+            "mean": 0.5995,
+            "sd": 0.00348
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.41171,
+            "sd": 0.00235
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.41357,
+            "sd": 0.00677
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.4111,
+            "sd": 0.00578
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.4113,
+            "sd": 0.00334
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32489,
+            "sd": 0.01199
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.59094,
+            "sd": 0.00746
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.67811,
+            "sd": 0.00207
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.67647,
+            "sd": 0.00316
+          },
+          "fpr_orig": {
+            "mean": 0.06655,
+            "sd": 0.01011
+          },
+          "fpr_refit": {
+            "mean": 0.07777,
+            "sd": 0.01158
+          },
+          "ece_raw": {
+            "mean": 0.07407,
+            "sd": 0.01852
+          },
+          "ece_platt": {
+            "mean": 0.01086,
+            "sd": 0.00138
+          },
+          "brier_raw": {
+            "mean": 0.07512,
+            "sd": 0.00454
+          },
+          "brier_platt": {
+            "mean": 0.055,
+            "sd": 0.00036
+          },
+          "nll_raw": {
+            "mean": 0.25876,
+            "sd": 0.00281
+          },
+          "nll_platt": {
+            "mean": 0.20012,
+            "sd": 0.00348
+          },
+          "pol_overall_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_prag_ge1_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.36976,
+            "sd": 0.00525
+          },
+          "eval4_pr_auc": {
+            "mean": 0.25405,
+            "sd": 0.00712
+          },
+          "lex2_pr_auc": {
+            "mean": 0.60118,
+            "sd": 0.00457
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.41334,
+            "sd": 0.00341
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.41498,
+            "sd": 0.00729
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.41249,
+            "sd": 0.00588
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.41237,
+            "sd": 0.00316
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32561,
+            "sd": 0.01171
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.59372,
+            "sd": 0.00864
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.67826,
+            "sd": 0.00192
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.67641,
+            "sd": 0.00314
+          },
+          "fpr_orig": {
+            "mean": 0.0681,
+            "sd": 0.01034
+          },
+          "fpr_refit": {
+            "mean": 0.07967,
+            "sd": 0.01185
+          },
+          "ece_raw": {
+            "mean": 0.07524,
+            "sd": 0.01839
+          },
+          "ece_platt": {
+            "mean": 0.01124,
+            "sd": 0.00156
+          },
+          "brier_raw": {
+            "mean": 0.07674,
+            "sd": 0.00457
+          },
+          "brier_platt": {
+            "mean": 0.05618,
+            "sd": 0.0004
+          },
+          "nll_raw": {
+            "mean": 0.26372,
+            "sd": 0.00235
+          },
+          "nll_platt": {
+            "mean": 0.20396,
+            "sd": 0.00357
+          },
+          "pol_overall_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_prag_ge1_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        }
+      }
+    },
+    "phobert_base_single_task_6heads": {
+      "n_runs": 3,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "model_id": "vinai/phobert-base",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": 0.36286,
+            "sd": 0.02106
+          },
+          "eval4_pr_auc": {
+            "mean": 0.25009,
+            "sd": 0.02921
+          },
+          "lex2_pr_auc": {
+            "mean": 0.5884,
+            "sd": 0.02113
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.40247,
+            "sd": 0.0185
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.41349,
+            "sd": 0.01683
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.4145,
+            "sd": 0.01462
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.38197,
+            "sd": 0.02779
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.30631,
+            "sd": 0.0259
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.62785,
+            "sd": 0.01439
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.67619,
+            "sd": 0.01002
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.67605,
+            "sd": 0.01101
+          },
+          "fpr_orig": {
+            "mean": 0.0536,
+            "sd": 0.00484
+          },
+          "fpr_refit": {
+            "mean": 0.07921,
+            "sd": 0.00918
+          },
+          "ece_raw": {
+            "mean": 0.05727,
+            "sd": 0.00525
+          },
+          "ece_platt": {
+            "mean": 0.0104,
+            "sd": 0.00107
+          },
+          "brier_raw": {
+            "mean": 0.06916,
+            "sd": 0.00342
+          },
+          "brier_platt": {
+            "mean": 0.05459,
+            "sd": 0.00074
+          },
+          "nll_raw": {
+            "mean": 0.27344,
+            "sd": 0.03428
+          },
+          "nll_platt": {
+            "mean": 0.20093,
+            "sd": 0.00334
+          },
+          "pol_overall_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_prag_ge1_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": 0.36436,
+            "sd": 0.02092
+          },
+          "eval4_pr_auc": {
+            "mean": 0.25117,
+            "sd": 0.02921
+          },
+          "lex2_pr_auc": {
+            "mean": 0.59075,
+            "sd": 0.02113
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.40338,
+            "sd": 0.01872
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.41442,
+            "sd": 0.01687
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.41544,
+            "sd": 0.01469
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.38282,
+            "sd": 0.0279
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.30679,
+            "sd": 0.02584
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.62966,
+            "sd": 0.01521
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.676,
+            "sd": 0.01016
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.67568,
+            "sd": 0.01113
+          },
+          "fpr_orig": {
+            "mean": 0.05502,
+            "sd": 0.00496
+          },
+          "fpr_refit": {
+            "mean": 0.08136,
+            "sd": 0.0095
+          },
+          "ece_raw": {
+            "mean": 0.05828,
+            "sd": 0.00563
+          },
+          "ece_platt": {
+            "mean": 0.01102,
+            "sd": 0.00112
+          },
+          "brier_raw": {
+            "mean": 0.07068,
+            "sd": 0.00351
+          },
+          "brier_platt": {
+            "mean": 0.05577,
+            "sd": 0.00078
+          },
+          "nll_raw": {
+            "mean": 0.27732,
+            "sd": 0.033
+          },
+          "nll_platt": {
+            "mean": 0.20469,
+            "sd": 0.0034
+          },
+          "pol_overall_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_prag_ge1_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        }
+      }
+    },
+    "gpt4o_mini_0shot": {
+      "n_runs": 1,
+      "seeds": [
+        0
+      ],
+      "model_id": "gpt-4o-mini",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "eval4_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "lex2_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.27262,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.27262,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.27262,
+            "sd": 0.0
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.27262,
+            "sd": 0.0
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32023,
+            "sd": 0.0
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.1774,
+            "sd": 0.0
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.5944,
+            "sd": 0.0
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.5944,
+            "sd": 0.0
+          },
+          "fpr_orig": {
+            "mean": 0.10741,
+            "sd": 0.0
+          },
+          "fpr_refit": {
+            "mean": 0.10741,
+            "sd": 0.0
+          },
+          "ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "ece_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_overall_f1": {
+            "mean": 0.715,
+            "sd": 0.0
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.64004,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.36809,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.55213,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.30667,
+            "sd": 0.0
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "eval4_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "lex2_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.27376,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.27376,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.27376,
+            "sd": 0.0
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.27376,
+            "sd": 0.0
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32122,
+            "sd": 0.0
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.17882,
+            "sd": 0.0
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.59392,
+            "sd": 0.0
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.59392,
+            "sd": 0.0
+          },
+          "fpr_orig": {
+            "mean": 0.11001,
+            "sd": 0.0
+          },
+          "fpr_refit": {
+            "mean": 0.11001,
+            "sd": 0.0
+          },
+          "ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "ece_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_overall_f1": {
+            "mean": 0.71122,
+            "sd": 0.0
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.63492,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.35705,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.53558,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.31507,
+            "sd": 0.0
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        }
+      }
+    },
+    "gpt4o_mini_8shot": {
+      "n_runs": 1,
+      "seeds": [
+        0
+      ],
+      "model_id": "gpt-4o-mini",
+      "active_heads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "splits": {
+        "v1_test_full": {
+          "pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "eval4_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "lex2_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32325,
+            "sd": 0.0
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.26778,
+            "sd": 0.0
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.57936,
+            "sd": 0.0
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.57936,
+            "sd": 0.0
+          },
+          "fpr_orig": {
+            "mean": 0.202,
+            "sd": 0.0
+          },
+          "fpr_refit": {
+            "mean": 0.202,
+            "sd": 0.0
+          },
+          "ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "ece_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_overall_f1": {
+            "mean": 0.74394,
+            "sd": 0.0
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.67981,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.44444,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.66667,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.24,
+            "sd": 0.0
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        },
+        "v1_test_clean": {
+          "pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "eval4_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "lex2_pr_auc": {
+            "mean": null,
+            "sd": null
+          },
+          "pos_f1_orig_frozen": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_raw": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_dev_refit_platt": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "pos_f1_fixed_05": {
+            "mean": 0.30476,
+            "sd": 0.0
+          },
+          "eval4_pos_f1_refit": {
+            "mean": 0.32373,
+            "sd": 0.0
+          },
+          "lex2_pos_f1_refit": {
+            "mean": 0.26683,
+            "sd": 0.0
+          },
+          "macro_prag_f1_orig": {
+            "mean": 0.57721,
+            "sd": 0.0
+          },
+          "macro_prag_f1_refit": {
+            "mean": 0.57721,
+            "sd": 0.0
+          },
+          "fpr_orig": {
+            "mean": 0.20639,
+            "sd": 0.0
+          },
+          "fpr_refit": {
+            "mean": 0.20639,
+            "sd": 0.0
+          },
+          "ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "ece_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "brier_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "nll_platt": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_overall_f1": {
+            "mean": 0.74057,
+            "sd": 0.0
+          },
+          "pol_prag_ge1_f1": {
+            "mean": 0.67448,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_3cls_f1": {
+            "mean": 0.43793,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_2cls_f1": {
+            "mean": 0.65689,
+            "sd": 0.0
+          },
+          "pol_eval_non_neg_neg_rate": {
+            "mean": 0.24658,
+            "sd": 0.0
+          },
+          "pol_ece_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_ece_temp": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_raw": {
+            "mean": null,
+            "sd": null
+          },
+          "pol_nll_temp": {
+            "mean": null,
+            "sd": null
+          }
+        }
+      }
+    }
+  }
+}

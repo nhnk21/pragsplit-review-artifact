@@ -1,0 +1,737 @@
+\begin{multicols}{2}
+\section{Data and Annotation}
+\label{app:external}
+
+\subsection{Corpora and split audit}
+
+\dataset{} starts with 8,412 training comments. Screening against development yields 8,352 training comments. The separate deduplicated test retains 2,047 of 2,106 items. We screen for at least 0.85 character similarity or an exact match after stripping punctuation. The fixed CrossPlatform benchmark retains two logged short-phrase matches (0.878 in CP-Random and 0.882 in CP-Challenge). Across all four encoders and five seeds, excluding them changes PR-AUC by at most 0.06 pp and Brier by at most 0.00081. Table~\ref{tab:external-splits} lists the evaluation sets and sampling rules.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Benchmark & Split & $n$ & Removed & Target \\
+\midrule
+\dataset{} (VI) & \texttt{v1/train\_clean} & 8,352 & 60 & 6 prag + 3-way polarity \\
+\dataset{} (VI) & \texttt{v1/test\_clean} & 2,047 & 59 & 6 prag + 3-way polarity \\
+\textsc{BESSTIE} (EN) & \texttt{train} & 7,515 & 18 & Sarcasm (14.2\%), Sentiment \\
+\textsc{BESSTIE} (EN) & \texttt{dev} / \texttt{test} & 1,330 / 1,211 & 0 & Sarcasm (14.3\%--14.5\%), Sentiment \\
+\textsc{ViISA} (VI) & \texttt{eval} & 302 & 0 & Binary polarity (260 neg / 42 pos) \\
+\textsc{UIT-VSFC} (VI) & \texttt{clean\_test} & 3,164 & 2 & 3-way polarity \\
+\bottomrule
+\end{tabular}
+\caption{Evaluation splits and overlap screening. The two retained CrossPlatform pairs are covered by the sensitivity analysis above.}
+\label{tab:external-splits}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Platform sampling and annotation agreement}
+
+CP-Random draws 300 news and 300 forum comments without inspecting upstream labels. Comments are 15--350 characters, contain at least four words and two Vietnamese diacritics, and pass a within-source MinHash/Levenshtein screen at 0.97 similarity. Observed pragmatic prevalence differs by source (24.3\% in news and 52.7\% in forums). CP-Challenge uses lexical patterns to enrich for sarcasm, irony, idiom, and mocking, with 100 candidates per phenomenon. The resulting split includes 57 news and 343 forum comments.
+
+In the original annotation pool, 1,783 context-dependent comments were replaced from reserve pools. Relative to retained items, the reserves contain fewer positive examples of irony, idiom, and sarcasm. On CrossPlatform, annotators audited 684 initially context-flagged items and standardized labels to standalone text. The pre-adjudication agreement and cue-coverage figures appear in Table~\ref{tab:iaa-cue}. Two annotators worked independently and an adjudicator resolved disagreements. The software and data notes describe the sampling and the decision rubric.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Head & \texttt{v1} $\kappa$ & \texttt{v1} Agr. & \textsc{CP} $\kappa$ & \textsc{CP} Agr. & Pass-A vs.\ Pass-B Cue-Span Agreement \& Coverage ($N{=}2$) \\
+\midrule
+Implicit & 0.649 & 94.9\% & 0.855 & 95.3\% & \texttt{v1} ($n{=}12{,}562$): cue pres.\ 84.5\% ($\kappa{=}0.486$); both-cued ($n{=}1{,}357$): \\
+Sarcasm & 0.885 & 98.8\% & 0.868 & 98.6\% & \quad char IoU 0.791 (med 0.902), tok F1 0.860 (0.947), tok $\kappa{=}0.707$ \\
+Irony & 0.711 & 97.1\% & 0.875 & 97.2\% & \textsc{CP} ($n{=}1{,}000$): cue pres.\ 98.0\% ($\kappa{=}0.892$); both-cued ($n{=}887$): \\
+Idiom & 0.820 & 97.5\% & 0.939 & 98.5\% & \quad char IoU 0.870 (med 1.000), tok F1 0.914 (1.000), tok $\kappa{=}0.858$ \\
+Code-switch & 0.940 & 99.1\% & 0.915 & 97.0\% & \texttt{v1/train} cued (2,190/8,352): 1.60 spans, 9.09w (58.5\% chars) \\
+Mocking & 0.832 & 97.1\% & 0.893 & 95.9\% & \quad comp.\ 49.3\% \texttt{E4}/12.6\% \texttt{L2}/38.1\% lit (\texttt{test} 49.5/13.8/36.8) \\
+Pol.\ / Emo. & .899/.849 & 93.7/88.0 & .909/.871 & 94.6/89.9 & 50-item blind check: 49/50 pol ($\kappa{=}0.966$), any-prag $\kappa{=}0.516$ \\
+\bottomrule
+\end{tabular}
+\caption{Pre-adjudication agreement and cue coverage. Both annotators were blinded to each other and to upstream labels. The separate 50-item blind check uses adjudicated CrossPlatform labels as reference. Any-prag means at least one pragmatic label.}
+\label{tab:iaa-cue}
+\end{apxtable}
+
+\begin{multicols}{2}
+\section{Implementation and Baselines}
+\label{app:hyperparams}
+
+\subsection{Training settings}
+
+Table~\ref{tab:hyperparams} gives the common search grid and model settings. On the three-value sweep, PhoBERT and ViSoBERT select $5\times10^{-5}$ through the fork and $3\times10^{-5}$ with cue or contrast supervision. mDeBERTa selects $3\times10^{-5}$ for all tested configurations. XLM-R-large selects $2\times10^{-5}$ for B2 and \method{}. The primary experiments use the same five seeds. Diagnostic exceptions are identified with the affected results.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{\hspace{10pt}}ll@{}}
+\toprule
+\multicolumn{2}{c}{Training and architecture} & \multicolumn{2}{c}{Losses and evaluation} \\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+Seeds (VI, \textsc{BESSTIE}) & $\{17, 29, 43, 59, 71\}$ & Branch adapter & $r=64$, zero-init, top 3 layers \\
+Max length (VI / EN) & $192$ / $256$ tokens & Uniform \textsc{ASL} ($\gamma_+, \gamma_-, m$) & $(0.0, 3.0, 0.05)$ \\
+Effective batch size & $32$ (\texttt{bf16}) & Polarity weight & $w_{\text{eval}\neq\text{neg}} = 2.0$ (abl.\ $1.0$) \\
+Epochs / patience & $15$ / $4$ (VI); $12$ / $3$ (EN) & Cue drop / loss wts. & $0.2$ / $\lambda_{\text{pol}}=1.0, \lambda_{\text{cue}}=0.5$ \\
+Optimizer / WD / warmup & AdamW / $0.01$ / $6\%$ linear & Contrast loss & $\lambda_{\text{surf}}=0.25, \lambda_{\text{cooc}}=10^{-2}$ \\
+Backbone LR grid & $\{2, 3, 5\}\times 10^{-5}$ (head $5\times$) & Rationale loss & $\lambda_{\text{rat}}=0.1$ \\
+Fork depth $k$ / grad $\eta$ & $k=3$ / $\eta=0.5$ & Grid / Bootstrap & $[0.05, 0.95]$ (.01) / 10k Holm \\
+\bottomrule
+\end{tabular}
+\caption{Shared training, calibration, and model-selection settings.}
+\label{tab:hyperparams}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Reference language models}
+
+The three-seed Vistral fine-tuning reference uses NF4 quantization and QLoRA \citep{dettmers2023qlora} with rank 16, $\alpha=32$, and dropout 0.05 on the attention projections. The learning rate is $10^{-4}$ with an effective batch size of 16 and three epochs. The older PhoBERT and XLM-R encoder references use backbone and head learning rates of $2\times10^{-5}$ and $10^{-4}$, with batch size 32, at most 20 epochs, and patience 3. These continuity references use a maximum sequence length of 128 and seeds 17, 29, and 43.
+
+The GPT-4o-mini snapshot dated 2024-07-18 produces both the deterministic eight-shot hard-label reference and the 8,412 training rationales used by the rationale baselines. Vietnamese CrossPlatform and \textsc{ViISA} use zero-shot, eight-shot, and metacognitive JSON prompts for the local 7B models. English \textsc{BESSTIE} uses a binary schema. On the 100-item stratified development checks, Vistral produced valid JSON for all 300 attempts and Qwen reached at least 98\% validity on both Vietnamese and English development sets.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Backbone & System & Params & Tok p50/p95 & Fwd/Gen (ms) & E2E (ms) & \texttt{bs64} r/s & VRAM (Tr./Inf.) \\
+\midrule
+\textsc{PhoBERT-v2} & \texttt{B2} & 135.0M & .22 / .33 & 5.66 / 5.85 & 5.95 / 6.30 & 7,682 & 2.53G \\
+\textsc{PhoBERT-v2} & \texttt{Unforked-Par} & 156.9M & .21 / .31 & 7.45 / 7.53 & 7.72 / 7.86 & 6,288 & 2.95G \\
+\textsc{PhoBERT-v2} & \texttt{Branch-Adapter} & 137.4M & .22 / .35 & 9.13 / 10.0 & 9.44 / 10.3 & 2,439 & 2.58G \\
+\textsc{PhoBERT-v2} & \method{} & 158.4M & .22 / .32 & 8.38 / 8.53 & 8.66 / 8.91 & 2,591 & 2.97G \\
+\textsc{ViSoBERT} & \method{} & 120.9M & .21 / .32 & 8.41 / 8.63 & 8.69 / 13.2 & 5,517 & 2.27G \\
+\textsc{mDeBERTa-v3} & \texttt{Branch-Adapter} & 280.6M & .26 / .44 & 18.6 / 18.8 & 18.9 / 19.5 & 1,582 & 5.28G \\
+\textsc{mDeBERTa-v3} & \method{} & 301.6M & .26 / .42 & 17.8 / 18.1 & 18.1 / 18.6 & 1,599 & 5.67G \\
+\textsc{XLM-R-large} & \method{} & 601.4M & .24 / .38 & 13.5 / 13.6 & 13.8 / 14.0 & 1,342 & 11.2G \\
+\midrule
+\textsc{Qwen2.5-7B} & 0-shot & 7,616M & 1.65 / 2.12 & 873.5 / 902.7 & 875.3 / 904.4 & -- & 18.9G \\
+\textsc{Qwen2.5-7B} & 8-shot & 7,616M & 2.48 / 2.68 & 888.2 / 896.1 & 890.8 / 898.8 & -- & 18.9G \\
+\textsc{Qwen2.5-7B} & LoRA ($S{=}1$) & 7,081M (10.1M) & -- & -- & 30.95 / 102.4 & -- & 14.2G \\
+\textsc{Vistral-7B} & 0-shot & 7,294M & 1.32 / 1.58 & 1,297 / 1,316 & 1,298 / 1,317 & -- & 18.3G \\
+\textsc{Vistral-7B} & 8-shot & 7,294M & 1.58 / 1.73 & 1,044 / 1,062 & 1,046 / 1,064 & -- & 18.3G \\
+\bottomrule
+\end{tabular}
+\caption{Latency, throughput, and peak memory. Times are median / p95 milliseconds. Throughput is rows per second at batch size 64.}
+\label{tab:efficiency}
+\end{apxtable}
+
+\begin{multicols}{2}
+\paragraph{Efficiency protocol.}
+Most single-request rows use the same in-domain inputs on one RTX PRO 6000 Blackwell GPU, with bfloat16 and KV caching for generation. The Qwen LoRA latency and memory are measured separately on a 24 GiB GPU. In the same-host PhoBERT comparison, the adapter with cues and \method{} have median latency 10.55 and 10.89 ms. Their respective batch-64 throughput is 1,966 and 1,584 rows per second. The adapter uses 137.7M parameters and reuses the top three shared blocks on both routes. The appendix reports timing separately from predictive performance because the prompted models emit text and the encoders return classifier outputs.
+
+\section{Held-Out and Development Results}
+\label{app:transfer-detail}
+\label{app:continuity}
+
+\subsection{In-domain and source transfer}
+
+Table~\ref{tab:h4-transfer} gives the primary in-domain and CrossSource comparisons, including the ViSoBERT transfer loss in positive-class F1. Table~\ref{tab:tier4-continuity} adds the deduplicated in-domain test and historical references. Table~\ref{tab:per-head-pr} identifies which individual labels improve. The group-level correction is reported for lexical and evaluative heads rather than for each of these six descriptive columns.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Split & Backbone & PR (\texttt{B2}$\to$\textsc{PS}) & $\Delta$\texttt{L2} & $\Delta$\texttt{E4} & Pos-F1 (\texttt{B2}$\to$\textsc{PS}) & Brier $\downarrow$ (\texttt{B2}$\to$\textsc{PS}) \\
+\midrule
+\texttt{v1/test} & \textsc{PhoBERT-v2} & 39.69$\to$\textbf{40.77} & $+4.11^\dagger$ & $-0.44$ & 43.20$\to$\textbf{44.05} & .0535$\to$\textbf{.0524} \\
+\texttt{v1/test} & \textsc{ViSoBERT} & 39.07$\to$\textbf{41.26}$^\dagger$ & $+5.14^\dagger$ & $+0.70$ & 41.94$\to$\textbf{43.99}$^\dagger$ & .0544$\to$\textbf{.0528}$^\dagger$ \\
+\texttt{v1/test} & \textsc{mDeBERTa-v3} & 35.57$\to$\textbf{37.95} & $+7.98^\dagger$ & $-0.42$ & 38.75$\to$\textbf{41.80}$^\dagger$ & .0557$\to$\textbf{.0538}$^\dagger$ \\
+\texttt{v1/test} & \textsc{XLM-R-large} & 42.93$\to$\textbf{44.25} & $+3.18^\dagger$ & $+0.38$ & 44.92$\to$\textbf{45.82} & .0516$\to$\textbf{.0510} \\
+\midrule
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VSMEC}) & \textsc{PhoBERT-v2} & 32.74$\to$\textbf{35.23} & $+5.68$ & $+0.89$ & 36.89$\to$\textbf{39.30} & .0762$\to$\textbf{.0748} \\
+\textsc{CS} (\textsc{VSMEC}$\to$\textsc{ViGo}) & \textsc{PhoBERT-v2} & 26.49$\to$\textbf{28.83} & $+7.07^\dagger$ & $-0.03$ & 29.88$\to$\textbf{32.67} & .0587$\to$\textbf{.0580} \\
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VSMEC}) & \textsc{ViSoBERT} & 33.27$\to$\textbf{33.30} & $+1.12$ & $-0.51$ & \textbf{33.14}$\to$32.26 & .0764$\to$\textbf{.0759} \\
+\textsc{CS} (\textsc{VSMEC}$\to$\textsc{ViGo}) & \textsc{ViSoBERT} & 23.16$\to$\textbf{23.17} & $+2.53$ & $-1.26$ & \textbf{22.94}$\to$16.96$^\ddagger$ & .0588$\to$\textbf{.0585} \\
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VSMEC}) & \textsc{mDeBERTa-v3} & 29.84$\to$\textbf{32.94} & $+12.26^\dagger$ & $-1.48$ & 31.58$\to$\textbf{35.07} & .0793$\to$\textbf{.0770} \\
+\textsc{CS} (\textsc{VSMEC}$\to$\textsc{ViGo}) & \textsc{mDeBERTa-v3} & 21.58$\to$\textbf{27.63}$^\dagger$ & $+22.99^\dagger$ & $-2.43$ & 26.65$\to$\textbf{29.82} & .0583$\to$\textbf{.0574} \\
+\bottomrule
+\end{tabular}
+\caption{Primary results on the in-domain test and both CrossSource directions (five seeds). PR-AUC changes are in points. $^\dagger$ Holm $p<0.05$. $^\ddagger$ ViSoBERT loses 5.98 positive-class F1 points on VSMEC-to-ViGo (Holm $p=0.0192$).}
+\label{tab:h4-transfer}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}rrrrrr@{}}
+\toprule
+System & \multicolumn{3}{c}{\texttt{v1/test} Full ($n=2{,}106$)} & \multicolumn{3}{c}{\texttt{v1/test\_clean} ($n=2{,}047$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & PR-AUC & Pos-F1 & Prag.\ F1 & PR-AUC & Pos-F1 & Pol.\ F1 \\
+\midrule
+\input{tables/tier4_continuity}\\
+\bottomrule
+\end{tabular}
+\caption{Full and deduplicated in-domain tests. B2 and \method{} use five seeds. The three-seed historical references and the raw-threshold B2 F1 values are shown for continuity.}
+\label{tab:tier4-continuity}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System (\texttt{v1/test}, $S=5$) & Implicit & Sarcasm & Irony & Idiom & Code-switch & Mocking \\
+\midrule
+\input{tables/per_head_pr_auc}\\
+\bottomrule
+\end{tabular}
+\caption{In-domain PR-AUC by pragmatic label, mean and standard deviation over five seeds.}
+\label{tab:per-head-pr}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Cross-platform and public benchmarks}
+
+CP-Random and CP-Challenge answer different questions. The former retains the observed source sample frequencies and is useful for assessing false positives. The enriched set provides more positive cases for testing recovery. Table~\ref{tab:h6-ood} keeps these slices separate and identifies the single-seed supervised Qwen comparator. Figure~\ref{fig:ood} visualizes the platform trade-off. The no-tuning binary projection used on \textsc{ViISA} predicts positive when $\sigma(\ell_{\mathrm{pos}}-\ell_{\mathrm{neg}})>0.5$. Table~\ref{tab:tier3-full} reports that evaluation and the English \textsc{BESSTIE} transfer.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lrrrrr@{\hspace{4.5pt}}rr@{}}
+\toprule
+System & \multicolumn{3}{c}{\textsc{CP-Random} ($n=600$, Observed)} & \multicolumn{4}{c}{\textsc{CP-Challenge} ($n=400$, Dense)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+ & PR ($\Delta$\texttt{L2}) & FPR$\downarrow$ & Brier$\downarrow$ & PR ($\Delta$\texttt{L2}) & Pos-F1 & Brier$\downarrow$ & \texttt{Pol} \\
+\midrule
+\textsc{PhoBERT} \texttt{B2} & 35.02 & 10.31 & .0598 & 56.50 & 53.90 & .1730 & 57.59 \\
+\textsc{PhoBERT} \textsc{PS} & \textbf{38.59} ($+7.7^\dagger$) & \textbf{10.25} & \textbf{.0570}$^\dagger$ & \textbf{60.34}$^\dagger$ ($+7.2^\dagger$) & \textbf{56.56}$^\dagger$ & \textbf{.1639}$^\dagger$ & \textbf{57.92} \\
+\textsc{ViSoBERT} \texttt{B2} & 33.79 & \textbf{11.85} & .0594 & 53.41 & 50.81 & .1864 & 56.73 \\
+\textsc{ViSoBERT} \textsc{PS} & \textbf{35.04} ($+7.0^\dagger$) & 12.69 & \textbf{.0577} & \textbf{56.74}$^\dagger$ ($+8.8^\dagger$) & \textbf{52.69} & \textbf{.1728}$^\dagger$ & \textbf{56.92} \\
+\textsc{mDeBERTa} \texttt{B2} & 29.87 & 10.71 & .0603 & 54.01 & 51.40 & .1900 & \textbf{54.31} \\
+\textsc{mDeBERTa} \textsc{PS} & \textbf{34.36} ($+11.6^\dagger$) & \textbf{10.35} & \textbf{.0565}$^\dagger$ & \textbf{56.49} ($+6.4^\dagger$) & \textbf{52.81} & \textbf{.1812}$^\dagger$ & 50.45 \\
+\textsc{XLM-R-L} \texttt{B2} & 35.08 & 8.77 & .0580 & 60.09 & \textbf{54.95} & .1682 & \textbf{56.57} \\
+\textsc{XLM-R-L} \textsc{PS} & \textbf{38.28} ($+10.9^\dagger$) & \textbf{7.97} & \textbf{.0571} & \textbf{60.67} ($+2.6$) & 54.80 & \textbf{.1671} & 55.47 \\
+\midrule
+\textsc{Vistral-7B} (0/8/\textsc{P}) & -- & 0.2/2.6/0.0 & .087/.103/.087$^*$ & -- & 4.9/13.7/0.5 & -- & 50.6/\textbf{66.6}/49.7 \\
+\textsc{Qwen2.5-7B} (0/8/\textsc{P}) & -- & 14.1/4.7/10.7 & .183/.113/.159$^*$ & -- & 29.3/30.8/25.0 & -- & 62.7/65.6/60.0 \\
+\textsc{Qwen2.5} LoRA ($S{=}1$) & 34.59 (\texttt{L2} 44.9) & 13.05 & .0608 & 58.47 (\texttt{L2} 76.7) & 52.85 & .1776 & 65.71 \\
+\bottomrule
+\end{tabular}
+\caption{CrossPlatform results. Encoders use five seeds and matched dev-Platt calibration. The prompted LLM entries list zero-shot, eight-shot, and metacognitive prompts in order. $^\dagger$ Holm $p<0.05$. $^*$ Brier from discrete predictions.}
+\label{tab:h6-ood}
+\end{apxtable}
+
+\begin{apxfigure}
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cross_source_and_natural_rate.pdf}
+\caption{CrossPlatform false-positive and positive-F1 trade-off (left) and length-stratified polarity transfer (right).}
+\label{fig:ood}
+\end{apxfigure}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Part A: English \textsc{BESSTIE} (CC-BY-4.0, $S=5$, \textsc{mDeBERTa-v3-base}; \textsc{PS-B} = \methodbesstie{})}} \\
+Split & System & Sarc PR-AUC & Platt Pos-F1 & Sent Macro-F1 \\
+\midrule
+In-Mix ($n=1{,}211$) & \texttt{B2} / \textsc{PS-B} & 49.58{\scriptsize$\pm$2.22} / 49.07{\scriptsize$\pm$0.99} & 51.95{\scriptsize$\pm$2.76} / \textbf{52.51}{\scriptsize$\pm$0.60} & 89.09{\scriptsize$\pm$0.84} / \textbf{89.39}{\scriptsize$\pm$0.38} \\
+\texttt{Google}$\to$\texttt{Reddit} & \texttt{B2} / \textsc{PS-B} & 30.77{\scriptsize$\pm$1.12} / \textbf{36.06}{\scriptsize$\pm$0.30}$^\dagger$ & 18.64{\scriptsize$\pm$5.34} / \textbf{36.75}{\scriptsize$\pm$9.38}$^\dagger$ & 79.24{\scriptsize$\pm$1.40} / \textbf{79.85}{\scriptsize$\pm$0.97} \\
+\texttt{Reddit}$\to$\texttt{Google} & \texttt{B2} / \textsc{PS-B} & 5.28{\scriptsize$\pm$2.56} / \textbf{7.75}{\scriptsize$\pm$2.23} & 0.00{\scriptsize$\pm$0.00} / \textbf{8.05}{\scriptsize$\pm$8.23} & 83.63{\scriptsize$\pm$1.94} / \textbf{83.67}{\scriptsize$\pm$1.21} \\
+In-Mix ($n=1{,}211$) & \textsc{Qwen2.5-7B} (0/\textsc{P}) & -- & 40.0 / 39.3 & 86.1 / 86.9 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Part B: Zero-Shot Vietnamese Polarity (\textsc{ViISA} $n=302$, Clean \textsc{UIT-VSFC} $n=3{,}164$; $S=5$)}} \\
+Backbone & System & \textsc{ViISA} Bin F1 & \textsc{ViISA} Pos-Rec & \textsc{UIT-VSFC} Macro-F1 \\
+\midrule
+\textsc{PhoBERT-v2} & \texttt{B2} / \textsc{PS} & 46.77{\scriptsize$\pm$2.51} / \textbf{49.04}{\scriptsize$\pm$1.88} & 43.81 / 34.29 & 55.88{\scriptsize$\pm$0.56} / \textbf{58.51}{\scriptsize$\pm$3.14} \\
+\textsc{ViSoBERT} & \texttt{B2} / \textsc{PS} & 46.81{\scriptsize$\pm$1.73} / \textbf{47.73}{\scriptsize$\pm$1.55} & 25.24 / 27.62 & 53.16{\scriptsize$\pm$2.92} / \textbf{54.33}{\scriptsize$\pm$2.18} \\
+\textsc{mDeBERTa-v3} & \texttt{B2} / \textsc{PS} & \textbf{44.13}{\scriptsize$\pm$1.92} / 43.22{\scriptsize$\pm$0.99} & 22.86 / 21.90 & \textbf{54.86}{\scriptsize$\pm$1.95} / 54.77{\scriptsize$\pm$3.04} \\
+\textsc{XLM-R-large} & \texttt{B2} / \textsc{PS} & 48.63{\scriptsize$\pm$0.90} / \textbf{49.52}{\scriptsize$\pm$0.77} & 34.76 / 34.76 & 58.60{\scriptsize$\pm$2.64} / \textbf{59.84}{\scriptsize$\pm$2.50} \\
+\textsc{Qwen2.5-7B} & 0-shot / \textsc{PMP} & 48.5 / 45.5 & 4.8 / 69.0 & -- \\
+\bottomrule
+\end{tabular}
+\caption{English \textsc{BESSTIE} and zero-shot Vietnamese polarity. The English encoders use five seeds. $^\dagger$ Holm $p<0.05$.}
+\label{tab:tier3-full}
+\end{apxtable}
+
+\begin{apxfigure}
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_besstie_crosslingual.pdf}
+\caption{Cross-domain English sarcasm performance and polarity differences between literal and pragmatic subsets.}
+\label{fig:besstie}
+\end{apxfigure}
+
+\begin{multicols}{2}
+\subsection{Where the task-group effect appears}
+
+Table~\ref{tab:eval-lex-breakdown} reports held-out PR-AUC separately for the two label groups. The test counts are 4/4 significant lexical changes in-domain, 4/4 on CP-Random, 3/4 on CP-Challenge, and 3/6 in CrossSource. The CrossSource entries average both directions, so the individual-direction results and corrected tests are in Table~\ref{tab:h4-transfer}. A cue-span string audit finds no exact training match for 87.5--90.0\% of CrossPlatform idiom instances. The lexical improvements also appear on the unseen-span slices.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Backbone & \multicolumn{2}{c}{In-domain test} & \multicolumn{2}{c}{CrossSource mean} \\ & Evaluative & Lexical & Evaluative & Lexical \\
+\midrule
+\textsc{PhoBERT-v2} & 28.4$\to$28.0 & 62.2$\to$\textbf{66.3}$^\dagger$ & 22.0$\to$\textbf{22.4} & 44.9$\to$\textbf{51.3} \\
+\textsc{ViSoBERT} & 31.6$\to$\textbf{32.3} & 53.9$\to$\textbf{59.1}$^\dagger$ & 22.7$\to$21.9 & 39.2$\to$\textbf{41.0} \\
+\textsc{mDeBERTa-v3} & 25.0$\to$24.6 & 56.7$\to$\textbf{64.7}$^\dagger$ & 21.5$\to$19.6 & 34.0$\to$\textbf{51.7}$^\dagger$ \\
+\textsc{XLM-R-large} & 32.2$\to$\textbf{32.6} & 64.4$\to$\textbf{67.6}$^\dagger$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Backbone & \multicolumn{2}{c}{CP-Random} & \multicolumn{2}{c}{CP-Challenge} \\ & Evaluative & Lexical & Evaluative & Lexical \\
+\midrule
+\textsc{PhoBERT-v2} & 23.9$\to$\textbf{25.4} & 57.2$\to$\textbf{65.0}$^\dagger$ & 44.2$\to$\textbf{46.3} & 81.2$\to$\textbf{88.4}$^\dagger$ \\
+\textsc{ViSoBERT} & 27.3$\to$25.7 & 46.8$\to$\textbf{53.8}$^\dagger$ & 43.8$\to$\textbf{44.3} & 72.8$\to$\textbf{81.5}$^\dagger$ \\
+\textsc{mDeBERTa-v3} & 19.8$\to$\textbf{20.7} & 50.0$\to$\textbf{61.6}$^\dagger$ & 42.9$\to$\textbf{43.4} & 76.2$\to$\textbf{82.6}$^\dagger$ \\
+\textsc{XLM-R-large} & 25.2$\to$24.6 & 54.8$\to$\textbf{65.6}$^\dagger$ & 48.5$\to$48.0 & 83.3$\to$\textbf{86.0} \\
+\bottomrule
+\end{tabular}
+\caption{Five-seed group PR-AUC, B2 $\to$ \method{}. $^\dagger$ Holm $p<0.05$. The CrossSource table reports direction-level tests.}
+\label{tab:eval-lex-breakdown}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Development ablations}
+
+The ladder in Table~\ref{tab:ablation-ladder} pairs the flat multi-task model with both separate specialists and successive changes to the joint model. The first row is the non-neural baseline. These results describe the development procedure and selection.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition (\texttt{v1/dev}, $S=5$) & Mean PR & Eval-4 & Lex-2 & Pos-F1 & \texttt{Pol} $\text{p}{\ge}1$ & \texttt{e$\neq$neg} & Brier$\downarrow$ \\
+\midrule
+\input{tables/ablation_ladder}\\
+\bottomrule
+\end{tabular}
+\caption{Development ablation ladder. Results use five seeds except the non-neural baseline (one) and the mDeBERTa specialist (three).}
+\label{tab:ablation-ladder}
+\end{apxtable}
+
+\begin{multicols}{2}
+\section{Probability Quality and Selective Prediction}
+\label{app:calibration-layout}
+
+\subsection{Platt scaling and prior adjustment}
+
+Tables~\ref{tab:em-calibration-extra} and \ref{tab:em-calibration} compare uncalibrated B2, dev-Platt B2 and \method{}, and EM adjustment of \method{}. Dev-Platt \method{} improves Brier in 14/14 out-of-domain encoder-by-split comparisons, with five Holm-significant CrossPlatform results. In contrast, EM gives CP-Challenge Brier scores of 0.4569--0.5252 across the four encoders. It does improve Reddit-to-Google Brier on \textsc{BESSTIE}. In the three-seed PhoBERT component matrix, the corresponding CP-Challenge ranges are 0.1938--0.2298 (raw), 0.1632--0.1724 (Platt), and 0.4862--0.5037 (EM).
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Benchmark & Backbone / Split & \texttt{B2} Raw & \texttt{B2} Platt & \textsc{PS} Platt & \textsc{PS} EM \\
+\midrule
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VS}) & \textsc{PhoBERT-base-v2} & 0.1099 & 0.0762 & \textbf{0.0748} & 0.1619 \\
+\textsc{CS} (\textsc{VS}$\to$\textsc{ViGo}) & \textsc{PhoBERT-base-v2} & 0.0728 & 0.0587 & \textbf{0.0580} & 0.0621 \\
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VS}) & \textsc{ViSoBERT} & 0.0928 & 0.0764 & \textbf{0.0759} & 0.1597 \\
+\textsc{CS} (\textsc{VS}$\to$\textsc{ViGo}) & \textsc{ViSoBERT} & 0.0700 & 0.0588 & \textbf{0.0585} & 0.1880 \\
+\textsc{CS} (\textsc{ViGo}$\to$\textsc{VS}) & \textsc{mDeBERTa-v3-base} & 0.1166 & 0.0793 & \textbf{0.0770} & 0.1705 \\
+\textsc{CS} (\textsc{VS}$\to$\textsc{ViGo}) & \textsc{mDeBERTa-v3-base} & 0.0831 & 0.0583 & \textbf{0.0574} & 0.0638 \\
+\midrule
+\textsc{BESSTIE} ($S=5$) & In-Mixture & 0.1081 & \textbf{0.0935} & 0.0941 & 0.0943 \\
+\textsc{BESSTIE} ($S=5$) & \texttt{Google}$\to$\texttt{Reddit} & 0.2563 & 0.2421 & \textbf{0.2216}$^\dagger$ & 0.7013 \\
+\textsc{BESSTIE} ($S=5$) & \texttt{Reddit}$\to$\texttt{Google} & 0.0179 & 0.0207 & 0.0207 & \textbf{0.0149} \\
+\bottomrule
+\end{tabular}
+\caption{Brier scores on CrossSource and English \textsc{BESSTIE}, with and without calibration. $^\dagger$ Holm $p<0.05$ for \method{} versus B2 with dev-Platt calibration.}
+\label{tab:em-calibration-extra}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Benchmark & Backbone / Split & \texttt{B2} Raw & \texttt{B2} Platt & \textsc{PS} Platt & \textsc{PS} EM & Platt FPR & EM FPR \\
+\midrule
+\textsc{CP-Random} & \textsc{PhoBERT-base-v2} & 0.0815 & 0.0598 & \textbf{0.0570}$^\dagger$ & 0.0965 & 10.3\% & 32.3\% \\
+\textsc{CP-Random} & \textsc{ViSoBERT} & 0.0843 & 0.0594 & \textbf{0.0577} & 0.1038 & 12.7\% & 46.0\% \\
+\textsc{CP-Random} & \textsc{mDeBERTa-v3-base} & 0.0871 & 0.0603 & \textbf{0.0565}$^\dagger$ & 0.0692 & 10.3\% & 23.5\% \\
+\textsc{CP-Random} & \textsc{XLM-R-large} & 0.0860 & 0.0580 & \textbf{0.0571} & 0.0719 & 8.0\% & 21.2\% \\
+\midrule
+\textsc{CP-Challenge} & \textsc{PhoBERT-base-v2} & 0.1969 & 0.1730 & \textbf{0.1639}$^\dagger$ & 0.4839 & 22.8\% & 77.4\% \\
+\textsc{CP-Challenge} & \textsc{ViSoBERT} & 0.2156 & 0.1864 & \textbf{0.1728}$^\dagger$ & 0.5252 & 30.2\% & 84.6\% \\
+\textsc{CP-Challenge} & \textsc{mDeBERTa-v3-base} & 0.2011 & 0.1900 & \textbf{0.1812}$^\dagger$ & 0.4933 & 22.7\% & 75.8\% \\
+\textsc{CP-Challenge} & \textsc{XLM-R-large} & 0.1957 & 0.1682 & \textbf{0.1671} & 0.4569 & 19.9\% & 70.8\% \\
+\bottomrule
+\end{tabular}
+\caption{CrossPlatform Brier scores and false positive rates under different calibration procedures. $^\dagger$ Holm $p<0.05$ for \method{} versus B2 with dev-Platt calibration.}
+\label{tab:em-calibration}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Source slices and coverage protocols}
+
+Table~\ref{tab:persource-riskcov-ece} separates the news and forum slices, each with 300 items. All eight source-by-encoder point estimates improve both lexical PR-AUC and Brier. The coverage calculation in Table~\ref{tab:fixed-coverage} instead orders and retains a fixed share of each test sample. Thus the admissible fraction is identical for both models by construction.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+
+Source ($n$) & Backbone & \texttt{Lex-2} PR-AUC & Platt Pos-F1 & Mean Brier$\downarrow$ & Polarity \textsc{AURC}$\downarrow$ \\
+\midrule
+\textsc{ViCTSD} (300) & \textsc{PhoBERT-v2} & 66.45$\to$\textbf{70.99} & \textbf{37.93}$\to$37.18 & .0431$\to$\textbf{.0416} & 12.62$\to$\textbf{8.70}$^*$ \\
+\textsc{ViCTSD} (300) & \textsc{ViSoBERT} & 47.88$\to$\textbf{57.14} & 30.70$\to$\textbf{34.94} & .0457$\to$\textbf{.0438} & 17.20$\to$\textbf{14.38} \\
+\textsc{ViCTSD} (300) & \textsc{mDeBERTa-v3} & 46.58$\to$\textbf{65.50}$^*$ & 28.41$\to$\textbf{32.33} & .0467$\to$\textbf{.0456} & 16.68$\to$\textbf{14.34} \\
+\textsc{ViCTSD} (300) & \textsc{XLM-R-large} & 60.90$\to$\textbf{79.02}$^*$ & 38.13$\to$\textbf{40.06} & .0420$\to$\textbf{.0413} & 11.47$\to$\textbf{11.18} \\
+\textsc{VOZ-HSD} (300) & \textsc{PhoBERT-v2} & 54.34$\to$\textbf{64.35}$^*$ & 34.42$\to$\textbf{36.39} & .0764$\to$\textbf{.0723}$^*$ & 20.36$\to$\textbf{19.33} \\
+\textsc{VOZ-HSD} (300) & \textsc{ViSoBERT} & 47.21$\to$\textbf{54.64}$^*$ & 32.72$\to$\textbf{33.74} & .0732$\to$\textbf{.0716} & 18.09$\to$\textbf{16.53} \\
+\textsc{VOZ-HSD} (300) & \textsc{mDeBERTa-v3} & 52.53$\to$\textbf{59.75} & 33.45$\to$\textbf{35.48} & .0738$\to$\textbf{.0675}$^*$ & 20.33$\to$\textbf{19.08} \\
+\textsc{VOZ-HSD} (300) & \textsc{XLM-R-large} & 53.63$\to$\textbf{60.23} & 33.65$\to$\textbf{34.58} & .0740$\to$\textbf{.0729} & \textbf{18.70}$\to$19.08 \\
+\bottomrule
+\end{tabular}
+\caption{CP-Random by source. Each cell gives B2 $\to$ \method{} over five seeds. An asterisk denotes an unadjusted paired bootstrap $p<0.05$.}
+\label{tab:persource-riskcov-ece}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Split & Encoder & 70\% & 80\% & 90\% & 100\% \\
+\midrule
+\texttt{v1/test} & \textsc{PhoBERT-v2} & 18.82$\to$\textbf{15.89} & 20.72$\to$\textbf{18.54} & 23.46$\to$\textbf{21.49} & 26.75$\to$\textbf{25.05} \\
+\texttt{v1/test} & \textsc{ViSoBERT} & 16.68$\to$\textbf{15.29} & 19.61$\to$\textbf{18.30} & 22.56$\to$\textbf{21.30} & 25.92$\to$\textbf{24.81} \\
+\texttt{v1/test} & \textsc{mDeBERTa-v3} & 19.42$\to$\textbf{18.26} & 22.61$\to$\textbf{21.15} & 25.53$\to$\textbf{24.45} & 28.40$\to$\textbf{27.94} \\
+\texttt{v1/test} & \textsc{XLM-R-large} & 15.75$\to$\textbf{15.33} & 18.46$\to$\textbf{17.98} & 21.84$\to$\textbf{21.22} & 25.33$\to$\textbf{24.77} \\
+\midrule
+\textsc{CP-Rand} & \textsc{PhoBERT-v2} & 19.24$\to$\textbf{18.19} & 21.46$\to$\textbf{20.79} & 24.41$\to$\textbf{23.78} & 27.90$\to$\textbf{27.20} \\
+\textsc{CP-Rand} & \textsc{ViSoBERT} & 21.71$\to$\textbf{20.05} & 23.62$\to$\textbf{23.04} & 26.19$\to$\textbf{25.81} & 29.13$\to$\textbf{29.03} \\
+\textsc{CP-Rand} & \textsc{mDeBERTa-v3} & \textbf{20.38}$\to$20.62 & \textbf{22.67}$\to$23.88 & \textbf{25.85}$\to$26.96 & \textbf{28.50}$\to$29.87 \\
+\textsc{CP-Rand} & \textsc{XLM-R-large} & 18.43$\to$\textbf{17.38} & 20.92$\to$\textbf{20.87} & \textbf{23.74}$\to$23.81 & 27.00$\to$\textbf{26.50} \\
+\midrule
+\textsc{CP-Chal} & \textsc{PhoBERT-v2} & 22.79$\to$\textbf{17.71} & 23.88$\to$\textbf{21.25} & 25.89$\to$\textbf{23.06} & 29.05$\to$\textbf{26.10} \\
+\textsc{CP-Chal} & \textsc{ViSoBERT} & 19.14$\to$\textbf{16.43} & 22.50$\to$\textbf{20.44} & 25.61$\to$\textbf{24.11} & 29.30$\to$\textbf{27.55} \\
+\textsc{CP-Chal} & \textsc{mDeBERTa-v3} & 26.57$\to$\textbf{25.00} & \textbf{28.00}$\to$28.19 & \textbf{31.00}$\to$31.39 & \textbf{33.50}$\to$34.25 \\
+\textsc{CP-Chal} & \textsc{XLM-R-large} & 20.07$\to$\textbf{18.71} & 22.56$\to$\textbf{21.38} & 26.00$\to$\textbf{24.61} & 29.75$\to$\textbf{28.00} \\
+\bottomrule
+\end{tabular}
+\caption{Polarity error at fixed held-out coverage, B2 $\to$ \method{} (five seeds). Lower is better.}
+\label{tab:fixed-coverage}
+\end{apxtable}
+
+\begin{multicols}{2}
+\paragraph{Threshold transport.}
+A separate follow-up chooses thresholds on in-domain development for 70\%, 80\%, or 90\% coverage, then applies the thresholds without retuning. Realized coverage ranges from 70.5--90.7\% in-domain, 61--88\% on CP-Challenge, and 60--80\% on CP-Random. PhoBERT reduces CP-Challenge error from 22.00\% to 16.80\% at the 70\% development threshold ($p=0.0004$). The mDeBERTa CP-Random differences at the 70\% and 80\% thresholds are $+0.12$ and $+1.63$ pp. The data companion provides scores for all transported thresholds. Table~\ref{tab:ece-slices} reports the separate dev-Platt calibration error estimates.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Split & Encoder & All heads & Lexical & Evaluative \\
+\midrule
+\texttt{v1/test} & \textsc{PhoBERT-v2} & .0127$\to$\textbf{.0112} & .0148$\to$\textbf{.0144} & .0116$\to$\textbf{.0096} \\
+\texttt{v1/test} & \textsc{ViSoBERT} & .0109$\to$\textbf{.0104} & \textbf{.0120}$\to$.0131 & .0104$\to$\textbf{.0091} \\
+\texttt{v1/test} & \textsc{mDeBERTa-v3} & \textbf{.0095}$\to$.0107 & \textbf{.0104}$\to$.0140 & \textbf{.0090}$\to$.0091 \\
+\texttt{v1/test} & \textsc{XLM-R-large} & \textbf{.0109}$\to$.0111 & \textbf{.0133}$\to$.0142 & .0098$\to$\textbf{.0095} \\
+\midrule
+\textsc{CP-Rand} & \textsc{PhoBERT-v2} & .0442$\to$\textbf{.0416} & .0617$\to$\textbf{.0541} & .0355$\to$\textbf{.0353} \\
+\textsc{CP-Rand} & \textsc{ViSoBERT} & .0402$\to$\textbf{.0383} & .0524$\to$\textbf{.0478} & .0341$\to$\textbf{.0335} \\
+\textsc{CP-Rand} & \textsc{mDeBERTa-v3} & .0410$\to$\textbf{.0389} & .0584$\to$\textbf{.0467} & \textbf{.0322}$\to$.0350 \\
+\textsc{CP-Rand} & \textsc{XLM-R-large} & .0428$\to$\textbf{.0420} & .0577$\to$\textbf{.0526} & \textbf{.0354}$\to$.0368 \\
+\midrule
+\textsc{CP-Chal} & \textsc{PhoBERT-v2} & .1273$\to$\textbf{.1203} & .0709$\to$\textbf{.0605} & .1555$\to$\textbf{.1502} \\
+\textsc{CP-Chal} & \textsc{ViSoBERT} & .1381$\to$\textbf{.1216} & .0959$\to$\textbf{.0737} & .1592$\to$\textbf{.1456} \\
+\textsc{CP-Chal} & \textsc{mDeBERTa-v3} & .1508$\to$\textbf{.1439} & .1073$\to$\textbf{.0867} & .1726$\to$\textbf{.1725} \\
+\textsc{CP-Chal} & \textsc{XLM-R-large} & .1306$\to$\textbf{.1287} & \textbf{.0751}$\to$.0796 & .1583$\to$\textbf{.1533} \\
+\bottomrule
+\end{tabular}
+\caption{Ten-bin classwise expected calibration error with dev-Platt scaling, B2 $\to$ \method{} (five seeds). Lower is better.}
+\label{tab:ece-slices}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Non-negative evaluative comments}
+
+The held-out samples for this analysis have 75 in-domain and 23 challenge comments. Table~\ref{tab:eval-nonneg-ablation} pairs the subgroup results with the post-freeze weight control. The frozen experiments used weight 2 for non-negative evaluative cases. The control uses weight 1 with the other components held fixed.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Panel A: Held-Out \texttt{eval$\neq$neg} (2-Class Polarity Macro-F1, $S=5$)}} \\
+Backbone & \texttt{v1/test} \texttt{B2} & \texttt{v1/test} \textsc{PS} & \textsc{CP-Chal} \texttt{B2} & \textsc{CP-Chal} \textsc{PS} \\
+\midrule
+\textsc{PhoBERT-v2} & 54.96 & 47.94 & 67.24 & 65.12 \\
+\textsc{ViSoBERT} & 53.27 & 51.50 & 65.27 & 63.12 \\
+\textsc{mDeBERTa-v3} & 46.81 & 46.08 & 74.50 & 51.23 \\
+\textsc{XLM-R-large} & 53.87 & 52.91 & 62.48 & 47.79 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel B: 1-Factor Anti-Shortcut Weight Ablation (\textsc{PhoBERT-v2} \method{}, $S=3$)}} \\
+Setting & Dev \texttt{e$\neq$n} & Test PR & Test \texttt{e$\neq$n} & Test Pol & \textsc{AURC}$\downarrow$ & \textsc{CP-Chal} \\
+\midrule
+$w=1.0$ & 48.31{\scriptsize$\pm$2.8} & \textbf{40.91}{\scriptsize$\pm$0.4} & \textbf{49.38}{\scriptsize$\pm$2.4} & \textbf{71.01}{\scriptsize$\pm$0.8} & \textbf{12.37}{\scriptsize$\pm$0.6} & 60.08{\scriptsize$\pm$1.0} \\
+$w=2.0$ & \textbf{52.64}{\scriptsize$\pm$3.4} & 40.89{\scriptsize$\pm$0.7} & 48.95{\scriptsize$\pm$2.6} & 70.63{\scriptsize$\pm$1.2} & 12.57{\scriptsize$\pm$0.4} & \textbf{60.30}{\scriptsize$\pm$0.8} \\
+\bottomrule
+\end{tabular}
+\caption{Non-negative evaluative polarity and the three-seed PhoBERT polarity-weight control. The subgroup metric is binary macro-F1.}
+\label{tab:eval-nonneg-ablation}
+\end{apxtable}
+
+\begin{multicols}{2}
+\section{Architecture and Cue Controls}
+\label{app:controls}
+
+\subsection{Layer allocation and parameter-matched controls}
+
+Tables~\ref{tab:m1-m2-controls} and \ref{tab:mdeb-controls} report the post-freeze controls for PhoBERT and mDeBERTa. Parallel and serial unforked controls probe added capacity. The randomized partitions probe task grouping, and the symmetric branches probe its interaction with architectural asymmetry. The small adapter tests a parameter-efficient alternative. The shared controls use three seeds. The five- and ten-seed mDeBERTa comparisons are listed separately.
+
+\paragraph{Inference over exploratory contrasts.}
+We run paired item-and-seed bootstraps with 10,000 resamples. Across 147 contrasts per metric, 10 lexical effects survive the global Benjamini--Hochberg correction. No overall PR-AUC, evaluative PR-AUC, or positive-class F1 contrast survives that correction. The companion data include all 588 contrast rows, uncertainty estimates, within-backbone adjusted values, and the matched-specialist families. The strongest matched-specialist difference is PhoBERT on CP-Challenge ($+7.55$ points, 95\% CI $[3.50,11.93]$, $q=0.0024$).
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textsc{PhoBERT-v2} Control ($S=3$) & Params & Dev PR & Dev \texttt{L2} & Test PR & \textsc{AURC} $\downarrow$ & \textsc{CP-Rand} & \textsc{CP-Chal} & \textsc{CP-Ch} \texttt{E4} \\
+\midrule
+\texttt{B2} (Flat MTL) & 135.0M & 40.32 & 64.55 & 39.89 & 17.44 & 34.55 & 57.00 & 44.91 \\
+\texttt{B2 + PCGrad} (3-group) & 135.0M & 40.24 & 65.00 & 38.77 & 18.29 & 36.09 & 57.62 & 45.56 \\
+\texttt{+ASL} (Flat ASL) & 135.0M & 39.94 & 65.62 & 39.17 & 17.63 & 36.25 & 58.81 & 46.46 \\
+\texttt{+ASL + PCGrad} (3-group) & 135.0M & 40.79 & 66.60 & 39.16 & 17.17 & 36.92 & 58.77 & 46.23 \\
+\texttt{Serial+3L} (Flat Depth 15) & 160.4M & 40.69 & 65.76 & 38.70 & 16.64 & 36.69 & 58.61 & 45.87 \\
+\texttt{Unforked-Par} (Parallel) & 156.9M & 40.43 & 64.71 & 38.35 & 14.19 & 36.75 & 57.47 & 44.90 \\
+\texttt{Unforked-Asym} (Asym.\ Par.) & 161.6M & 42.25 & 67.65 & 41.04 & 16.28 & 37.65 & \textbf{60.43} & 46.76 \\
+\texttt{Flat+PoolMid} (Flat Pool+Skip) & 139.1M & 41.53 & 66.54 & 39.67 & 15.65 & 38.25 & 59.63 & 46.05 \\
+\texttt{Branch-Adapter} ($r{=}64$) & 137.4M & 42.21 & 67.83 & 41.22 & 13.06 & 38.65 & 59.42 & 44.36 \\
+\texttt{Branch-Adapter+Cue} ($r{=}64$) & 137.7M & 42.05 & 67.57 & 40.50 & 12.91 & 36.16 & 59.15 & 44.76 \\
+\texttt{Sym-Fork} (Sem., Sym.\ Br.) & 160.4M & 40.91 & 65.85 & 39.70 & 15.21 & 37.77 & 60.38 & 46.78 \\
+\texttt{Sym-Rand-1} $\{\text{iro},\text{mck}\}$ (Sym.) & 160.4M & 42.33 & 66.02 & 40.59 & 14.90 & 38.35 & 60.11 & 46.79 \\
+\texttt{Rand-Fork-1} $\{\text{iro},\text{mck}\}$ & 158.0M & 40.61 & 62.09 & 40.04 & 13.58 & 34.95 & 59.65 & \textbf{46.83} \\
+\texttt{Rand-Fork-2} $\{\text{imp},\text{cs}\}$ & 158.0M & 40.55 & 63.97 & 41.25 & 14.51 & 36.12 & 59.55 & 46.55 \\
+\texttt{Rand-Fork-3} $\{\text{sar},\text{idi}\}$ & 158.0M & 41.32 & 66.83 & 40.38 & 13.11 & 37.18 & 58.72 & 44.31 \\
+\texttt{+Fork} ($\eta=1.0$, no scale) & 158.0M & 41.60 & 66.56 & 40.73 & 15.10 & 37.19 & 59.87 & 46.41 \\
+\texttt{+Fork} ($\eta=0.5$, no \texttt{+Cue}) & 158.0M & 42.50 & 68.28 & 40.85 & 13.45 & \textbf{40.61} & 58.90 & 44.12 \\
+\texttt{Fork+Rat} (Rat.\ $\lambda{=}0.1$) & 175.1M/158M & 41.86 & 67.09 & 40.93 & 12.70 & 38.22 & 58.09 & 43.06 \\
+\texttt{Shuf-Cue} (Shuffled Cues) & 158.4M & \textbf{43.18} & 68.36 & \textbf{41.80} & 12.99 & 38.50 & 59.90 & 45.41 \\
+\method{} (\texttt{+Cue}, Real Cues) & 158.4M & 42.84 & \textbf{68.64} & 40.89 & 12.57 & 38.89 & 60.30 & 46.20 \\
+\method{} ($w_{\text{eval}\neq\text{neg}}=1.0$) & 158.4M & 42.94 & 68.52 & 40.91 & \textbf{12.37} & 38.72 & 60.08 & 45.97 \\
+\bottomrule
+\end{tabular}
+\caption{PhoBERT post-freeze control grid (three seeds). Parameters are total model size. AURC measures selective polarity risk on the in-domain test.}
+\label{tab:m1-m2-controls}
+\end{apxtable}
+
+\begin{multicols}{2}
+For PhoBERT, the difference between intended and randomized grouping is larger with asymmetric branches than with symmetric branches on the in-domain test ($+5.64$ lexical PR-AUC points, 95\% CI $[1.24,10.46]$) and CP-Random ($+11.16$, $[0.58,22.47]$). These are unadjusted interaction estimates, and the architectural changes are bundled.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textsc{mDeBERTa-v3} Control ($S=3$) & Params & Dev PR & Test PR & Test \texttt{L2} & \textsc{AURC}$\downarrow$ & $A{\neq}B$ & \textsc{CP-Rand} & \textsc{CP-Chal} \\
+\midrule
+\texttt{B2} (Flat MTL) & 278.2M & 34.15 & 34.92 & 55.78 & 17.17 & 59.3 & 28.74 & 53.83 \\
+\texttt{Unforked-Par} (Parallel) & 300.1M & 36.25 & 36.30 & 60.64 & 17.84 & -- & 31.66 & 54.14 \\
+\texttt{Flat+PoolMid} (Flat Pool+Skip) & 282.3M & 37.06 & 37.75 & 64.08 & 17.94 & 60.06 & 35.52 & 57.14 \\
+\texttt{Rand-Fork-1} $\{\text{iro},\text{mck}\}$ & 301.3M & 37.06 & 35.88 & 60.36 & 17.43 & 61.39 & 34.06 & 57.42 \\
+\texttt{Branch-Adapter} ($r{=}64$) & 280.6M & 37.23 & 37.70 & 64.27 & 16.67 & 62.13 & 33.64 & 55.95 \\
+\texttt{Branch-Adapter+Cue} ($r{=}64$) & 280.9M & 37.60 & 37.18 & 65.06 & 17.26 & 60.37 & 32.87 & 56.57 \\
+\texttt{+Fork} ($\eta=1.0$, no scale) & 301.3M & 37.28 & 37.80 & 64.04 & 14.71 & \textbf{66.67} & \textbf{36.01} & 55.96 \\
+\texttt{+Fork} ($\eta=0.5$, no \texttt{+Cue}) & 301.3M & 37.56 & 36.93 & 64.60 & 14.86 & -- & 34.10 & 55.25 \\
+\method{} ($\eta=1.0$, no scale) & 301.6M & 37.66 & 38.08 & 64.33 & 15.42 & 63.45 & 33.92 & 56.32 \\
+\texttt{Shuf-Cue} (Shuffled Cues) & 301.6M & 37.33 & 37.44 & 64.04 & \textbf{14.12} & 65.59 & 33.96 & \textbf{57.51} \\
+\method{} (\texttt{+Cue}, Real Cues) & 301.6M & \textbf{38.38} & \textbf{38.17} & \textbf{65.14} & 14.90 & 66.27 & 33.85 & 56.25 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Full 5-Seed Verification ($S=5$ $\{17,29,43,59,71\}$)}} \\
+\texttt{Flat+PoolMid} ($S=5$) & 282.3M & 37.38 & \textbf{38.16} & 63.58 & 18.08 & 60.78 & \textbf{35.01} & \textbf{57.44} \\
+\texttt{Branch-Adapter+Cue} ($S=5$) & 280.9M & 37.08 & 37.45 & \textbf{65.22} & 15.84 & 62.93 & 33.02 & 55.68 \\
+\method{} ($S=5$, Frozen Primary) & 301.6M & \textbf{38.76} & 37.95 & 64.69 & \textbf{14.89} & \textbf{65.86} & 34.36 & 56.49 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Full 10-Seed Stability Verification ($S=10$ $\{17,29,43,59,71,83,97,101,113,127\}$)}} \\
+\texttt{Branch-Adapter+Cue} ($S=10$) & 280.9M & 37.20 & 37.95 & \textbf{65.08} & 15.87{\scriptsize$\pm$2.20} & 63.00 & 33.12 & 55.72 \\
+\method{} ($S=10$) & 301.6M & \textbf{38.44} & \textbf{38.01} & 64.05 & \textbf{15.28}{\scriptsize$\pm$0.64} & \textbf{64.62} & \textbf{34.28} & \textbf{56.34} \\
+\bottomrule
+\end{tabular}
+\caption{mDeBERTa post-freeze control grid. The first block uses three seeds. The later blocks show the five-seed pooling and ten-seed adapter comparisons.}
+\label{tab:mdeb-controls}
+\end{apxtable}
+
+\begin{multicols}{2}
+On mDeBERTa, the selective-risk benefit over flat intermediate pooling persists when evaluative gradient scaling is disabled in a three-seed comparison. Adding cue supervision without gradient scaling is less favorable for lexical CP-Challenge performance. The ten-seed comparison estimates the adapter-to-fork SD ratio as 3.42 ($[1.87,8.35]$). The paired interval for the mean AURC difference is $[-2.16,0.78]$. This comparison concerns seed variability for the mDeBERTa in-domain test.
+
+\subsection{Cue localization and token perturbations}
+
+Table~\ref{tab:causal-faith} keeps the two backbones separate. We include only eligible interior-cued comments and evaluate the same item subsets across attribution methods. Cue-mass enrichment tests use comments as the unit, with a two-sided Wilcoxon signed-rank test. For the deletion and retention tests, we use dev-Platt outputs for evaluative heads and temperature-scaled polarity.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Attribution (Calibrated Within-Model, $S=3$) & Mass & Hit@1 & AUROC & \texttt{E4} Del@20\% & \texttt{Pol} Del@20\% & \texttt{Pol} Mask@20\% \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A: \textsc{PhoBERT-base-v2} ($n=450$ non-\texttt{<unk>} interior-cued rows; uniform mass 51.58\%)}} \\
+\method{} Random (within-model) & 51.58 & 51.58 & 50.00 & $+0.59$ / 6.26 & $+5.50$ / 23.47 & $+4.92$ / 20.06 \\
+\method{} CLS-Attention (within-model) & 51.10 & 50.37 & 48.49 & $+1.97$ / 5.85 & $+10.49$ / 17.57 & $+9.29$ / 18.00 \\
+\method{} \texttt{Pol-Grad} (polarity grad) & 57.54 & 76.52 & 64.55 & -- & \textbf{$+16.52$} / \textbf{9.65} & \textbf{$+14.39$} / 12.96 \\
+\method{} \texttt{Eval4-Grad} (\texttt{Eval-4} grad) & 56.68 & 73.26 & 63.09 & \textbf{$+2.86$} / 4.86 & -- & -- \\
+\method{} (\texttt{+Cue}, Real Human Cue) & \textbf{71.89} & \textbf{84.52} & \textbf{84.84} & $+2.54$ / 6.05 & $+16.28$ / 10.17 & $+13.37$ / \textbf{12.80} \\
+\texttt{Shuf-Cue}$^*$ (Shuffled Cues) & 53.56 & 52.30 & 54.62 & $+1.77$ / \textbf{4.85} & $+5.28$ / 24.51 & $+4.76$ / 21.10 \\
+\texttt{+Fork}$^*$ Eval Pool (no \texttt{+Cue}) & 51.55 & 48.30 & 49.96 & $+0.52$ / 7.08 & $+11.16$ / 15.91 & $+9.98$ / 16.43 \\
+\texttt{Branch-Adapter+Cue} ($+2.0\%$ params) & 66.97 & 82.00 & 81.84 & $+2.14$ / 6.90 & $+17.69$ / 11.68 & $+15.33$ / 12.21 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: \textsc{mDeBERTa-v3-base} ($n=464$ interior-cued SentencePiece rows; uniform mass 53.41\%)}} \\
+\method{} Random (within-model) & 53.41 & 53.41 & 50.00 & $+1.37$ / 6.88 & $+9.69$ / 27.90 & $+10.97$ / 33.02 \\
+\method{} CLS-Attention (within-model) & 46.69 & 42.96 & 41.95 & $+0.82$ / 6.57 & $+10.33$ / 26.87 & $+11.78$ / 30.81 \\
+\method{} \texttt{Pol-Grad} (polarity grad) & 58.67 & 67.96 & 56.30 & -- & $+17.14$ / 21.73 & $+18.69$ / 27.66 \\
+\method{} \texttt{Eval4-Grad} (\texttt{Eval-4} grad) & 58.76 & 68.46 & 56.44 & \textbf{$+3.70$} / 6.91 & -- & -- \\
+\method{} (\texttt{+Cue}, Real Human Cue) & \textbf{75.13} & \textbf{82.97} & \textbf{82.95} & $+2.10$ / 6.45 & \textbf{$+19.15$} / \textbf{13.68} & \textbf{$+19.28$} / \textbf{18.89} \\
+\texttt{Shuf-Cue}$^*$ (Shuffled Cues) & 54.81 & 54.24 & 53.26 & $+1.58$ / \textbf{5.11} & $+7.46$ / 28.57 & $+8.65$ / 30.08 \\
+\texttt{Branch-Adapter+Cue} ($+1.0\%$ params) & 69.45 & 82.61 & 80.52 & $+2.91$ / 6.52 & $+20.35$ / 14.21 & $+19.75$ / 20.07 \\
+\bottomrule
+\end{tabular}
+\caption{Cue localization and calibrated ERASER tests on both backbones (three seeds). Comprehensiveness is the confidence drop after removing the top 20\% of tokens. Sufficiency is the drop after retaining them.}
+\label{tab:causal-faith}
+\end{apxtable}
+
+\begin{multicols}{2}
+The polarity effect persists under matched masking. The evaluative deletion effect is weaker on literal comments with cues and increases on evaluative-positive items or items with spans from both annotators. Zeroing the cue vector decreases polarity F1 from 64.14 to 63.94 on PhoBERT and from 58.87 to 58.39 on mDeBERTa. Permuting vectors causes larger drops. These interventions probe the trained models under specific input or representation changes.
+
+\subsection{English adaptation}
+
+The English ablation in Table~\ref{tab:besstie-ablation} uses a separate architecture for binary sarcasm and sentiment. The residual selectively allows the sarcasm score to influence the sentiment head.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Condition (\texttt{G}$\to$\texttt{R}, $S=3$) & Sarc PR-AUC & Platt Pos-F1 & Platt Brier $\downarrow$ & Sent Macro-F1 & Sent.\ Tax $\downarrow$ \\
+\midrule
+\texttt{B2} (Flat \texttt{sqrt}-BCE) & 30.60{\scriptsize$\pm$1.05} & 19.38{\scriptsize$\pm$7.29} & 0.2403{\scriptsize$\pm$0.0100} & \textbf{79.87}{\scriptsize$\pm$0.78} & 26.49{\scriptsize$\pm$1.79} pp \\
+\texttt{+ASL} \& $w_{\text{sarc,pos}}=2.0$ & 33.30{\scriptsize$\pm$2.31} & \textbf{43.54}{\scriptsize$\pm$2.83} & 0.2339{\scriptsize$\pm$0.0029} & 79.03{\scriptsize$\pm$3.43} & 28.62{\scriptsize$\pm$1.78} pp \\
+\texttt{+Top-3 Task Fork} (no coup.) & \textbf{36.79}{\scriptsize$\pm$2.26} & 36.97{\scriptsize$\pm$7.78} & 0.2239{\scriptsize$\pm$0.0061} & 76.47{\scriptsize$\pm$3.42} & 30.38{\scriptsize$\pm$2.15} pp \\
+\methodbesstie{} (\texttt{+Res.\ Coup.}) & 35.99{\scriptsize$\pm$0.08} & 35.89{\scriptsize$\pm$10.21} & \textbf{0.2216}{\scriptsize$\pm$0.0077} & 79.40{\scriptsize$\pm$0.99} & \textbf{22.78}{\scriptsize$\pm$11.14} pp \\
+\bottomrule
+\end{tabular}
+\caption{English Google-to-Reddit ablations on mDeBERTa, three paired seeds. Entries are mean and standard deviation.}
+\label{tab:besstie-ablation}
+\end{apxtable}
+
+\begin{multicols}{2}
+\section{Paired Intervals}
+\label{app:bootstrap}
+
+The frozen comparisons use a hierarchical bootstrap with 10,000 draws. Each draw resamples test items and training seeds, maintaining pairing between the two models. Intervals are nominal percentile intervals. Holm corrections are applied within the primary evaluation families. The adjusted values answer a separate question from whether a nominal interval crosses zero. Table~\ref{tab:bootstrap-full} presents the paired outcome differences.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Benchmark & Backbone & $\Delta$ PR-AUC (95\% CI) & $p$ / Holm & $\Delta$ Pos-F1 (95\% CI) & $p$ / Holm \\
+\midrule
+\textsc{CS} \textsc{ViGo}$\to$\textsc{VS} & \textsc{PhoBERT-v2} & $+2.49$ [$-0.81$, $+5.70$] & .133 / .399 & $+2.41$ [$-1.15$, $+5.71$] & .170 / .340 \\
+\textsc{CS} \textsc{VS}$\to$\textsc{ViGo} & \textsc{PhoBERT-v2} & $+2.34$ [$-0.28$, $+4.88$] & .077 / .309 & $+2.79$ [$-0.15$, $+5.76$] & .062 / .246 \\
+\textsc{CS} \textsc{ViGo}$\to$\textsc{VS} & \textsc{ViSoBERT} & $+0.03$ [$-2.29$, $+2.67$] & .898 / 1.00 & $-0.88$ [$-4.53$, $+2.72$] & .596 / .596 \\
+\textsc{CS} \textsc{VS}$\to$\textsc{ViGo} & \textsc{ViSoBERT} & $+0.00$ [$-3.24$, $+2.84$] & .946 / 1.00 & $-5.98$ [$-10.7$, $-1.83$] & .003 / \textbf{.019} \\
+\textsc{CS} \textsc{ViGo}$\to$\textsc{VS} & \textsc{mDeBERTa-v3} & $+3.10$ [$-0.02$, $+6.53$] & .052 / .258 & $+3.49$ [$+0.05$, $+6.96$] & .047 / .233 \\
+\textsc{CS} \textsc{VS}$\to$\textsc{ViGo} & \textsc{mDeBERTa-v3} & \textbf{$+6.04$} [$+2.99$, $+8.61$] & .0004 / \textbf{.002} & $+3.17$ [$-0.30$, $+6.49$] & .074 / .246 \\
+\midrule
+\textsc{CP-Rand} (4-w) & \textsc{PhoBERT-v2} & $+3.56$ [$-0.04$, $+7.53$] & .053 / .158 & Br: \textbf{$-.0028$} [$-.005$, $-.001$] & .009 / \textbf{.027} \\
+\textsc{CP-Rand} (4-w) & \textsc{ViSoBERT} & $+1.28$ [$-3.38$, $+4.81$] & .490 / .490 & Br: $-.0017$ [$-.004$, $+.000$] & .092 / .184 \\
+\textsc{CP-Rand} (4-w) & \textsc{mDeBERTa-v3} & $+4.49$ [$+0.63$, $+8.97$] & .028 / .114 & Br: \textbf{$-.0037$} [$-.006$, $-.002$] & .0008 / \textbf{.003} \\
+\textsc{CP-Rand} (4-w) & \textsc{XLM-R-large} & $+3.20$ [$-0.79$, $+6.62$] & .116 / .231 & Br: $-.0009$ [$-.003$, $+.001$] & .463 / .463 \\
+\midrule
+\textsc{CP-Chal} (4-w) & \textsc{PhoBERT-v2} & \textbf{$+3.84$} [$+1.63$, $+5.80$] & .0008 / \textbf{.003} & \textbf{$+2.66$} [$+0.85$, $+4.50$] & .003 / \textbf{.014} \\
+\textsc{CP-Chal} (4-w) & \textsc{ViSoBERT} & \textbf{$+3.40$} [$+1.27$, $+5.47$] & .0014 / \textbf{.004} & $+1.89$ [$-0.42$, $+4.35$] & .103 / .309 \\
+\textsc{CP-Chal} (4-w) & \textsc{mDeBERTa-v3} & $+2.48$ [$+0.19$, $+4.71$] & .036 / .072 & $+1.41$ [$-2.41$, $+5.16$] & .454 / .908 \\
+\textsc{CP-Chal} (4-w) & \textsc{XLM-R-large} & $+0.58$ [$-1.45$, $+2.58$] & .552 / .552 & $-0.15$ [$-2.42$, $+1.98$] & .904 / .908 \\
+\midrule
+\texttt{v1/test} (4-w) & \textsc{PhoBERT-v2} & $+1.08$ [$-0.66$, $+2.93$] & .223 / .281 & $+0.85$ [$-1.03$, $+2.68$] & .364 / .593 \\
+\texttt{v1/test} (4-w) & \textsc{ViSoBERT} & \textbf{$+2.18$} [$+0.50$, $+3.80$] & .011 / \textbf{.045} & \textbf{$+2.05$} [$+0.45$, $+3.68$] & .016 / \textbf{.047} \\
+\texttt{v1/test} (4-w) & \textsc{mDeBERTa-v3} & $+2.38$ [$+0.17$, $+4.64$] & .037 / .111 & \textbf{$+3.05$} [$+1.02$, $+5.02$] & .006 / \textbf{.022} \\
+\texttt{v1/test} (4-w) & \textsc{XLM-R-large} & $+1.31$ [$-0.40$, $+3.07$] & .140 / .281 & $+0.90$ [$-0.83$, $+2.67$] & .296 / .593 \\
+\midrule
+\textsc{BESSTIE} In-Mix & \textsc{mDeBERTa-v3} & $-0.50$ [$-4.61$, $+3.52$] & .821 / .821 & $+0.56$ [$-3.46$, $+4.77$] & .792 / .870 \\
+\textsc{BESSTIE} \texttt{G}$\to$\texttt{R} & \textsc{mDeBERTa-v3} & \textbf{$+5.29$} [$+1.65$, $+9.34$] & .0066 / \textbf{.020} & \textbf{$+18.11$} [$+6.18$, $+30.4$] & .0024 / \textbf{.0072} \\
+\textsc{BESSTIE} \texttt{R}$\to$\texttt{G} & \textsc{mDeBERTa-v3} & $+2.47$ [$-2.97$, $+13.5$] & .297 / .594 & $+8.05$ [$+0.00$, $+24.3$] & .435 / .870 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Zero-Shot Vietnamese (4-way Holm): $\Delta$ \textsc{ViISA} Bin F1 (left) and $\Delta$ \textsc{UIT-VSFC} Macro-F1 (right)}} \\
+\textsc{ViISA} / \textsc{VSFC} & \textsc{PhoBERT-v2} & $+2.28$ [$-1.13$, $+5.63$] & .180 / .719 & $+2.63$ [$+0.46$, $+4.84$] & .018 / .071 \\
+\textsc{ViISA} / \textsc{VSFC} & \textsc{ViSoBERT} & $+1.02$ [$-2.29$, $+4.21$] & .522 / 1.00 & $+1.18$ [$-2.45$, $+4.34$] & .474 / 1.00 \\
+\textsc{ViISA} / \textsc{VSFC} & \textsc{mDeBERTa-v3} & $-0.91$ [$-4.01$, $+2.21$] & .576 / 1.00 & $-0.09$ [$-2.22$, $+2.23$] & .926 / 1.00 \\
+\textsc{ViISA} / \textsc{VSFC} & \textsc{XLM-R-large} & $+1.00$ [$-2.14$, $+3.99$] & .491 / 1.00 & $+1.24$ [$-1.55$, $+4.24$] & .425 / 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{Paired test contrasts, \method{} minus B2. Effects in PR-AUC and positive-class F1 are in points. The paired intervals, raw $p$, and Holm-adjusted $p$ are listed together.}
+\label{tab:bootstrap-full}
+\end{apxtable}
+
+\begin{multicols}{2}
+\section{Examples and Reproduction}
+\label{app:qualitative}
+
+\subsection{Examples and error slices}
+
+The four Vietnamese comments in Table~\ref{tab:vi-qual-full} were constructed for illustration and had no exact overlap with the 13,562 comments checked. Scores are from PhoBERT seed 17. For B2 and \method{}, respectively, the fixed thresholds are 0.17/0.16 (implicit), 0.13/0.15 (sarcasm), 0.13/0.15 (irony), 0.27/0.26 (idiom), 0.29/0.35 (code-switching), and 0.19/0.19 (mocking). Table~\ref{tab:qualitative} gives three public English examples. Table~\ref{tab:corpus-errors} gives dataset-level error counts alongside these illustrations.
+\end{multicols}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.8cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Case & Author-Constructed Comment \& English Gloss & Top $\alpha_{\text{cue}}$ Tokens & Matched Dev-Platt \texttt{B2} vs.\ \method{} \\
+\midrule
+Co-occur & \vi{``Giỏi ghê ha, làm ăn kiểu đem con bỏ chợ thế này thì ai mà theo nổi.''} \textit{(``So talented, doing business like abandoning one's child at the market, who could follow.'')} & \vi{con} (.12), \vi{chợ} (.10), \vi{bỏ} (.09), \vi{ghê} (.08) & \texttt{B2}: \texttt{sar} .29, \texttt{idi} .39, \texttt{mck} .51; Neg .77. \textsc{PS}: \texttt{sar} .25, \texttt{idi} .76, \texttt{mck} .37; Neg .59 \\
+Implicit & \vi{``Mua về dùng được hai hôm rồi cất tủ làm kỷ niệm luôn.''} \textit{(``Used it two days then put it in the cabinet as a souvenir.'')} & \vi{kỷ\_niệm} (.26), \vi{làm} (.18), \vi{luôn} (.16), \vi{tủ} (.12), \vi{cất} (.10) & \texttt{B2}: \texttt{imp} .06; Neu .49 (Pos .41). \textsc{PS}: \texttt{imp} .08 ($<$.16); Neu .67 (82\% cue mass, miss) \\
+Pos.\ CS & \vi{``Lúc đầu tưởng flop mà ai ngờ trình diễn quá đỉnh, đúng kiểu plot twist luôn.''} \textit{(``Thought it would flop, yet performance was top-notch, a total plot twist.'')} & \texttt{flo@@} (.13), \texttt{ist} (.13), \texttt{t} (.12), \vi{đỉnh} (.10), \texttt{tw@@} (.10) & \texttt{B2}: \texttt{idi} .58 (FP), \texttt{iro} .17, \texttt{cs} .40; Pos .53. \textsc{PS}: \texttt{cs} .94; Pos .83 (no \texttt{idi} FP; drops borderline \texttt{iro}) \\
+Irony/Sarc & \vi{``Tuyệt vời thật đấy, đúng là quá xuất sắc luôn.''} \textit{(``Truly wonderful, really so outstanding.'')} & \vi{xuất\_sắc} (.26), \vi{Tuyệt\_vời} (.19), \vi{quá} (.18) & \texttt{B2}: none; Pos .74. \textsc{PS}: none; Pos .91 (context-free sarcasm ceiling) \\
+\bottomrule
+\end{tabular}
+\caption{Constructed Vietnamese examples with English glosses. Cue weights and predicted probabilities use the same PhoBERT development-calibrated models.}
+\label{tab:vi-qual-full}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.5cm}llll@{}}
+\toprule
+Source & Public CC-BY-4.0 \textsc{BESSTIE} Text & Gold & \texttt{B2} & \textsc{PS} & Outcome \\
+\midrule
+Reddit (en-UK) & ``Wait and they're fat? No way. Never would've thought that.'' & Sarc=1, Neg & 0.09 & 0.44 & Cross-domain sarcasm hit \\
+Reddit (en-IN) & ``Why is it always have to be driver made to a scapegoat'' & Sarc=0, Neg & 0.31 & 0.16 & Literal negative FP avoided \\
+Reddit (en-AU) & ``So are they allowed to oppose government policy if they believe it is in the best interests of their electorate and Australia?'' & Sarc=1, Neg & 0.06 & 0.07 & Shared context-ceiling miss \\
+\bottomrule
+\end{tabular}
+\caption{English examples from the public CC-BY-4.0 \textsc{BESSTIE} corpus (Google-to-Reddit, seed 17). B2 and \method{} use thresholds 0.18 and 0.20.}
+\label{tab:qualitative}
+\end{apxtable}
+
+\begin{apxtable}
+\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrr>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Diagnostic Slice & Metric (\textsc{PhoBERT} $S{=}5$) & \texttt{B2} & \method{} & Finding (Zero Raw Text) \\
+\midrule
+Length ($\le 15$/$>15$w) & \textsc{CP-Rand} PR-AUC & 30.6 / 37.7 & \textbf{35.2} / \textbf{40.4} & Leads on short and long comments \\
+Length ($\le 15$/$>15$w) & \textsc{CP-Chal} Pos-F1 & 47.9 / 54.8 & \textbf{50.5} / \textbf{57.3} & \method{} Pos-F1 is 6.8 pp higher in the longer-comment stratum (57.3 vs.\ 50.5) \\
+Multipl.\ ($0$/$1$/${\ge}2$) & \texttt{v1/test} Pol F1 & 71.7/66.7/42.9 & 72.5/66.6/43.6 & Steep co-occur tax (\textsc{CP-R} 39.4; \textsc{CP-C} 42.0) \\
+\texttt{Eval-4} Cross FP & \textsc{CP-Chal} \texttt{sar} on \texttt{m/i/im} & 66.6/59.5/49.5 & \textbf{55.7}/\textbf{53.8}/\textbf{41.9} & Cuts FP; 39--56\% co-act.\ \& 48--68\% \texttt{imp} miss \\
+\textsc{ViSoBERT} \textsc{VS}$\to$\textsc{VG} & \texttt{cs}/\texttt{mck} Rec.\ (\%) & 26.5 / 19.3 & 12.9 / 6.4 & PR flat (45.0/27.4); $-5.98$ F1 is recall drop \\
+\bottomrule
+\end{tabular}
+\caption{PhoBERT error slices on the in-domain and CrossPlatform tests (five seeds).}
+\label{tab:corpus-errors}
+\end{apxtable}
+
+\begin{multicols}{2}
+\subsection{Companion packages}
+\label{app:artifacts}
+
+\paragraph{Data.}
+The data package includes the annotation rubric, source and license notices, frozen split manifests, complete expanded contrast logs, and seven numeric prediction archives. The split manifests distinguish train-only cue offsets from evaluation-only spans. Reconstruction uses the original corpora under their source terms.
+
+\paragraph{Software.}
+Train, evaluate, or replay paired contrasts from saved outputs with the provided scripts. CPU replay runs from the numeric archives. Full training requires upstream text and model checkpoints.
+
+\paragraph{Manuscript.}
+The LaTeX archive builds this PDF and includes the script for Figure~\ref{fig:arch}. Each package has a SHA-256 manifest.
+\end{multicols}

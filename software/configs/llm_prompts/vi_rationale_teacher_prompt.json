@@ -1,0 +1,22 @@
+{
+  "prompt_version": "vi-rationale-teacher-v1.0",
+  "purpose": "Training-only teacher rationale generation specification used for the B3 (Flat+Rat.) and Fork+Rat (P5_RAT, lambda_rat=0.1) baselines on the 8,412 training rows. Dev and test gold labels are never used to generate rationales.",
+  "teacher_model": "gpt-4o-mini-2024-07-18",
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_output_tokens": 160
+  },
+  "audit_policy": {
+    "train_rows_total": 8412,
+    "sample_audited_initial": 421,
+    "sample_rejected_initial": 21,
+    "sample_error_rate_pct": 4.99,
+    "rejection_threshold_pct": 5.0,
+    "action": "Mask rationale loss (rationale_mask=0, rationale='') for the 21 audited rejections; retain all 8,412 human gold classification labels unchanged (8,391 active rationales)."
+  },
+  "messages_template": {
+    "system": "You are a Vietnamese pragmatics annotator writing a concise, faithful explanation (1-2 sentences in Vietnamese) justifying the provided gold pragmatic labels and intended polarity for a single social-media comment. Ground the explanation strictly in the exact comment text and provided cue phrases; do not invent external context, do not cite tokens absent from the comment, and do not contradict the gold labels.",
+    "user_template": "Comment: {text}\nGold active pragmatic phenomena: {active_pragmatic_labels}\nGold intended polarity: {polarity_intended}\nGold cue spans (if present): {cue_texts}\n\nWrite a concise Vietnamese rationale grounded strictly in the comment text:"
+  }
+}

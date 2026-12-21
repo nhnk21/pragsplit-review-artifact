@@ -1,0 +1,28 @@
+{
+  "schema_version": "besstie-llm-prompts-v2.0",
+  "purpose": "Zero-API local open-weight 7B LLM prompts (Qwen2.5-7B-Instruct) for English BESSTIE (ACL 2025 Findings, CC-BY-4.0) cross-variety and cross-domain evaluation.",
+  "decoding": {
+    "temperature": 0.0,
+    "do_sample": false,
+    "top_p": 1.0,
+    "seed": 17,
+    "max_new_tokens": {
+      "zero_shot": 96,
+      "pmp": 200
+    }
+  },
+  "required_output_keys": ["sentiment", "sarcasm"],
+  "allowed_values": {
+    "sentiment": ["negative", "positive"],
+    "sarcasm": [0, 1]
+  },
+  "zero_shot": {
+    "system": "You are an expert in English pragmatics across Australian, Indian, and British English varieties. Output ONLY a single valid JSON object with no markdown or extra text.",
+    "user_template": "Classify the following English review or Reddit comment for intended sentiment and sarcasm.\n- sentiment (\"negative\" or \"positive\"): the speaker's actual intended sentiment.\n- sarcasm (0 or 1): 1 if the speaker uses sarcastic/ironic language where surface phrasing conveys the opposite or mocked intent; 0 otherwise.\n\nReturn ONLY JSON: {\"sentiment\": \"negative\"|\"positive\", \"sarcasm\": 0|1}.\n\nText: {text}"
+  },
+  "pmp": {
+    "reference": "Pragmatic Metacognitive Prompting (Lee et al., 2025) with dialect awareness (en-AU, en-IN, en-UK) and natural base-rate calibration.",
+    "system": "You are an expert in cross-varietal English pragmatics (Australian, Indian, and British English). Perform brief metacognitive reflection inside JSON fields before deciding. Output ONLY a single valid JSON object with no markdown or extra text.",
+    "user_template": "Analyze the following English text (which may use Australian, Indian, or British slang, dry humor, or understated praise/criticism).\n\nBASE-RATE & ANTI-SHORTCUT REMINDER:\n- Most everyday reviews and comments are literal (sarcasm = 0). Only predict sarcasm = 1 when there is clear pragmatic incongruity between surface wording and intended attitude.\n- Sarcastic or dryly humorous remarks can still express positive intended sentiment (e.g., playful banter or affectionate understatement); do not automatically default sarcastic items to negative.\n- IMPORTANT: \"sentiment\" is strictly binary and MUST be either \"negative\" or \"positive\" (choose the closer intended valence even for factual or understated remarks).\n\nReturn ONLY JSON with exactly 5 keys:\n{\"surface_tone\": \"negative\"|\"mixed\"|\"positive\", \"dialect_or_cue\": \"<short span or empty>\", \"incongruity_check\": \"<brief <15-word check>\", \"sentiment\": \"negative\"|\"positive\", \"sarcasm\": 0|1}.\n\nText: {text}"
+  }
+}

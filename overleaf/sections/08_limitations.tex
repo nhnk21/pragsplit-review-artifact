@@ -1,0 +1,8 @@
+\paragraph{Data and transfer.}
+We annotate standalone comments. Missing thread, speaker, or visual context makes some evaluative labels ambiguous, especially implicit sentiment. Replacing context-dependent items from reserve pools changes minority-label frequencies. CP-Random estimates rates only in the eligible samples drawn from the two corpora, and CP-Challenge is enriched for lexical patterns. The English adaptation has only sarcasm and sentiment heads, so it provides limited evidence about the generality of lexical recovery or span grounding.
+
+\paragraph{Architecture and evaluation.}
+The main results span four encoders; the most detailed mechanism controls use PhoBERT and mDeBERTa. Several controls vary branch symmetry, pooling, or parameterization together, and three-seed comparisons give limited precision. The ten-seed adapter result characterizes one backbone and in-domain split. The single-seed Qwen LoRA comparison offers no estimate of LLM seed variability. PhoBERT-base-v2 includes news, Wikipedia, and general web text from OSCAR-2301 in pretraining. ViSoBERT was pretrained on Vietnamese social media. Indirect exposure to public evaluation text remains possible.
+
+\paragraph{Evidence and release scope.}
+Erasing or masking tokens can create unnatural inputs. The resulting confidence changes measure sensitivity to the tested perturbations, and evidence localization does not guarantee correct labels. We distribute reconstruction IDs, aggregate results, and numeric predictions, subject to upstream terms. Access to restricted upstream corpora is required to reproduce training from raw comments.

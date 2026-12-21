@@ -1,0 +1,21 @@
+condition: P5_RAT
+description: Functional fork (+Fork) paired with training-only teacher rationale distillation (lambda_rat=0.1, matched to B3).
+overrides:
+  prag_loss_type: asl
+  lex_loss_type: asl
+  eval_loss_type: asl
+  asl_gamma_pos: 0.0
+  asl_gamma_neg: 3.0
+  asl_clip: 0.05
+  lambda_pol: 1.0
+  use_aux_literal: false
+  aux_ratio: 0.0
+  use_temperature_scaling: true
+  use_em_prior_shift: true
+  fork_layers: 3
+  use_lexical_mid_mix: true
+  lex_shared_grad_scale: 1.0
+  eval_shared_grad_scale: 0.5
+  lambda_cue: 0.0
+  lambda_rat: 0.1
+  pol_eval_nonneg_weight: 2.0

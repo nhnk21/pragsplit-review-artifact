@@ -1,0 +1,89 @@
+\pdfinfoomitdate=1
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T5,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\newcommand{\vi}[1]{{\fontencoding{T5}\selectfont #1}}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{multicol}
+\makeatletter
+\ifacl@linenumbers
+  \usepackage{zref-savepos}
+  % Multicol balances prose after lineno builds the markers. Use the
+  % shipped x coordinate from the previous pass to select the outer edge.
+  \newcommand{\appendixlinenumber}{%
+    \edef\appendixlinekey{pragsplit-appendix-line-\number\value{linenumber}}%
+    \zsaveposx{\appendixlinekey}%
+    \ifdim\zposx{\appendixlinekey}sp>\dimexpr\paperwidth/2\relax
+      \makeLineNumberRight
+    \else
+      \ifnum\zposx{\appendixlinekey}>0\relax
+        \makeLineNumberLeft
+      \fi
+    \fi
+  }
+\fi
+\newenvironment{apxtable}
+  {\par\nolinenumbers\addvspace{6pt}\noindent\begin{minipage}{\textwidth}\def\@captype{table}\captionsetup{hypcap=false}}
+  {\end{minipage}\par\addvspace{6pt}}
+\newenvironment{apxfigure}
+  {\par\nolinenumbers\addvspace{6pt}\noindent\begin{minipage}{\textwidth}\def\@captype{figure}\captionsetup{hypcap=false}}
+  {\end{minipage}\par\addvspace{6pt}}
+\makeatother
+\setlist{noitemsep,topsep=2pt,leftmargin=*}
+
+\newcommand{\dataset}{ViPragSent}
+\newcommand{\method}{\textsc{PragSplit}}
+\newcommand{\methodbesstie}{\textsc{PragSplit-BESSTIE}}
+
+\title{PragSplit: Lexical Interference and Cue Grounding\\in Vietnamese Pragmatic Sentiment}
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Vietnamese comment may sound like praise while using an idiom to mock its target. A classifier trained to identify both the wording and the implied stance must share evidence across tasks that draw on different signals. We test where this sharing helps on 12,622 annotated Vietnamese comments and 1,000 held-out news and forum comments. PragSplit gives lexical and evaluative tasks separate upper encoder layers and learns to highlight evidence from human-marked spans. Across four encoders, it improves precision-recall area for idioms and code-switching in 14 of 18 held-out encoder-by-split comparisons against a flat multitask baseline after Holm correction. None of the 18 comparisons for implicit sentiment, sarcasm, irony, and mocking survives correction. With both models calibrated on development data, PragSplit lowers in-domain selective polarity risk by 6.1 to 28.5 percent across four encoders, with three significant gains. PhoBERT AURC drops from 17.74 to 12.68. Human spans improve token-level cue localization by about 30 AUROC points over shuffled spans on two encoders and produce stronger polarity deletion results. Their classification effects vary across settings. These findings distinguish three benefits of the model: recovery of lexical labels, better confidence-based abstention, and localization of evidence.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_method}
+\input{sections/03_evaluation}
+\input{sections/04_results}
+\input{sections/05_analysis}
+\input{sections/06_related_work}
+\input{sections/07_conclusion}
+
+\section*{Limitations}
+\input{sections/08_limitations}
+
+\section*{Ethical Considerations}
+\input{sections/09_ethics}
+
+\bibliography{references}
+
+\onecolumn
+\appendix
+\raggedbottom
+\setlength{\multicolsep}{5pt plus 2pt minus 2pt}
+\setlength{\premulticols}{30pt}
+\setlength{\postmulticols}{14pt}
+\makeatletter
+\ifacl@linenumbers
+  \setmakelinenumbers\appendixlinenumber*
+\fi
+\makeatother
+\input{sections/10_appendix}
+
+\end{document}

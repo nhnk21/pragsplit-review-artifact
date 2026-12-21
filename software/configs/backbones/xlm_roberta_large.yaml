@@ -1,0 +1,15 @@
+backbone_id: xlm_roberta_large
+backbone_name: FacebookAI/xlm-roberta-large
+use_phobert_segmented: false
+max_length: 192
+micro_batch_size: 8
+eval_batch_size: 32
+grad_accum_steps: 4
+backbone_lr: 2.0e-5
+head_lr_mult: 5.0
+weight_decay: 0.01
+warmup_ratio: 0.06
+max_epochs: 15
+patience: 4
+precision: bf16
+gradient_checkpointing: true

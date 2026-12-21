@@ -1,0 +1,18 @@
+\section{Experimental Setup}
+\label{sec:eval}
+
+\paragraph{Frozen evaluation.}
+We selected the model, learning rates, calibration, decision thresholds, and prompts on development data before evaluating the held-out splits. We report the original in-domain test (2,106 comments) and a deduplicated version (2,047). CrossSource trains on one of the two in-domain sources, holds out 15\% of that source for validation, and tests on the other source (629 or 1,477 comments). CrossPlatform has the two fixed slices in Table~\ref{tab:corpus-rates}. The cross-split audit removed near-identical or punctuation-normalized matches. Excluding the two logged CrossPlatform near-duplicates changes no reported score expressed as a percentage by more than 0.087 percentage points (pp) or Brier score by more than 0.00081. Appendix~\ref{app:external} lists the splits and deduplication procedure. English \textsc{BESSTIE} and zero-shot Vietnamese polarity tests on \textsc{ViISA} and \textsc{UIT-VSFC} are secondary evaluations.
+
+\paragraph{Models and baselines.}
+We use four pretrained encoders and five matched seeds: \textsc{PhoBERT-base-v2} \citep{nguyen-tuan-nguyen-2020-phobert}, \textsc{ViSoBERT} \citep{nguyen-etal-2023-visobert}, \textsc{mDeBERTa-v3-base} \citep{he-etal-2023-debertav3}, and \textsc{XLM-R-large} \citep{conneau-etal-2020-unsupervised}. \textsc{PhoBERT-base-v2} uses word segmentation \citep{vu-etal-2018-vncorenlp,pyvi}, and the other encoders use SentencePiece tokenization. The maximum sequence length is 192. We use a common three-value learning-rate grid and report training hyperparameters in Appendix~\ref{app:hyperparams}.
+
+The main baseline, \textbf{B2}, is a flat multi-task model with one pooled representation for all heads. \textbf{B1} trains separate specialists. \textbf{B3} adds a pooled rationale objective to B2 using GPT-4o-mini rationales \citep{hsieh-etal-2023-distilling}. We evaluate both B2 and \method{} with development-fitted calibration. The component ladder starts from B2 and adds the asymmetric-loss recipe (\texttt{+ASL}), branching (\texttt{+Fork}), and human cue supervision (\texttt{+Cue}).
+
+\paragraph{Follow-up controls.}
+After the primary results were available, we ran controls for parallel capacity, layer depth, task-specific adapters, randomized task partitions, gradient scaling, gradient surgery \citep{yu-etal-2020-pcgrad}, and shuffled cue spans. We also ran post-freeze analyses on frozen checkpoints, including selective polarity risk. New training runs use three seeds unless otherwise stated. The five- and ten-seed mDeBERTa runs and the single-seed Qwen LoRA comparator are identified separately. The original selections remained fixed. Appendix~\ref{app:controls} describes the controls and their differences in capacity and supervision.
+
+\paragraph{Metrics and uncertainty.}
+We report area under the precision--recall curve (PR-AUC) separately for the two lexical and four evaluative heads. Overall PR-AUC averages the six heads. Positive-class F1 uses development-set thresholds. For polarity we report macro-F1, and we evaluate selective prediction with the area under the risk--coverage curve (AURC), using the maximum temperature-scaled class probability to rank decisions. For the six pragmatic heads we evaluate probability error with mean Brier score and report calibration error separately.
+
+We use 10,000 hierarchical paired bootstrap resamples over examples and matched seeds where available. Frozen hypothesis families use Holm adjustment \citep{holm-1979-simple}. The post-freeze diagnostic matrix reports raw paired intervals and $p$ values alongside per-metric Benjamini--Hochberg adjustments. The appendix specifies the families and coverage (Appendix~\ref{app:bootstrap}).
